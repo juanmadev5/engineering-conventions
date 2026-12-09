@@ -4,7 +4,7 @@ tags: [web, vue, typescript]
 
 # Vue.js
 
-Default for medium/small web apps — see [tech-stack-map](../../00-global/tech-stack-map.md). Pairs with **Vertical Slice** or a plain feature-first structure (see [architecture-principles](architecture-principles.md)) — reserved for projects that don't carry the complexity of a heavier, fully layered architecture. Equivalent alternative: [react](../react/react.md) — pick per team/project preference.
+Default for medium/small web apps — see [tech-stack-map](../../00-global/tech-stack-map.md). Pairs with **Vertical Slice** or a plain feature-first structure (see [architecture-principles](architecture-principles.md)) — reserved for projects that don't carry the complexity of a heavier, fully layered architecture.
 
 ## Scaffolding
 

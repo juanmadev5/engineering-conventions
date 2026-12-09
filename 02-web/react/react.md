@@ -4,7 +4,7 @@ tags: [web, react, typescript, vite]
 
 # React
 
-Alternative default to [vuejs](../vuejs/vuejs.md) for medium/small web apps — see [tech-stack-map](../../00-global/tech-stack-map.md). Pick whichever of the two matches the team/project's existing preference; neither is a "smaller" or "bigger" choice than the other.
+See [tech-stack-map](../../00-global/tech-stack-map.md) for when to choose React.
 
 ## Scaffolding
 
