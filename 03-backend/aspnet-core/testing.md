@@ -33,4 +33,21 @@ public async Task Given_OrderHasNoItems_When_Processing_Then_ThrowsInvalidOperat
 
 ## Mocking
 
-- Constructor-injected dependencies are mocked with Moq. Integration tests (Testcontainers above) verify the actual EF Core mapping and DbUp-applied schema against real Postgres.
+- Use Moq for dependencies that need a test double, such as an external payment gateway.
+
+## Tests by feature and operation
+
+Mirror the feature layout in the test suite. For example, put the create-order persistence scenarios in `tests/Api.Tests/Features/Orders/Create/CreateOrderIntegrationTests.cs`.
+
+- Exercise business rules directly with xUnit. Given five units in stock, reserving six should fail and leave five available.
+- Exercise the HTTP contract with an HTTP test client. POST a create-order request to `/api/v1/orders` and assert the 201 status and the fields in the public response.
+- Exercise atomic writes through the real operation. Apply DbUp migrations to the Testcontainers PostgreSQL database. Resolve the real operation and its AppDbContext in a fresh service scope.
+
+For example, given a unique order reference, commit a product with five units and an existing order with reference `ORD-001` as setup. Run each scenario from this initial state:
+
+| Operation | Expected persisted state |
+|---|---|
+| Create `ORD-002` for two units. | Stock is three and the new order exists. |
+| Create another `ORD-001` for two units. Assert that the database rejects the duplicate reference during save or commit. | Stock is five and exactly one order has reference `ORD-001`. |
+
+Dispose the operation's scope and query through a new AppDbContext so the assertions read persisted values. To exercise rollback of an earlier write specifically, use a failure that occurs after that write has reached the database. An ORM may issue the failing insert first, in which case the duplicate-reference scenario verifies the final state without exercising that ordering.

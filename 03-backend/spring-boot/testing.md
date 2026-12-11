@@ -32,4 +32,21 @@ void given_orderHasNoItems_when_processing_then_throwsIllegalStateException() {
 
 ## Mocking
 
-- Constructor-injected dependencies are mocked with `@Mock` + `@InjectMocks`, or `Mockito.mock(...)`. Integration tests (Testcontainers above, typically with `@SpringBootTest`) verify the actual Spring Data JPA mapping and Flyway-applied schema against real Postgres.
+- Use Mockito for dependencies that need a test double, such as an external payment gateway.
+
+## Tests by feature and operation
+
+Mirror the feature layout in the test suite. For example, put the create-order persistence scenarios in `src/test/java/com/example/api/orders/create/CreateOrderIntegrationTest.java`.
+
+- Exercise business rules directly with JUnit. Given five units in stock, reserving six should fail and leave five available.
+- Exercise the HTTP contract with MockMvc. POST a create-order request to `/api/v1/orders` and assert the 201 status and the fields in the public response.
+- Exercise atomic writes through the real operation. Apply Flyway migrations to the Testcontainers PostgreSQL database. Inject the service bean in a `@SpringBootTest` and leave the test method and class outside `@Transactional` so the service controls the commit.
+
+For example, given a unique order reference, commit a product with five units and an existing order with reference `ORD-001` as setup. Run each scenario from this initial state:
+
+| Operation | Expected persisted state |
+|---|---|
+| Create `ORD-002` for two units. | Stock is three and the new order exists. |
+| Create another `ORD-001` for two units. Assert that the database rejects the duplicate reference during save or commit. | Stock is five and exactly one order has reference `ORD-001`. |
+
+Query after the service call completes, outside its transaction, so the assertions read persisted values. To exercise rollback of an earlier write specifically, use a failure that occurs after that write has reached the database. An ORM may issue the failing insert first, in which case the duplicate-reference scenario verifies the final state without exercising that ordering.
