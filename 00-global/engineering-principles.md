@@ -42,7 +42,7 @@ Applied together with DRY, not instead of it — the stack's `architecture-princ
 - **Interface Segregation**: don't force a consumer to depend on methods it doesn't use. Prefer several small, focused interfaces/abstractions over one large one.
 - **Dependency Inversion**: high-level/business logic depends on abstractions, not on concrete infrastructure. Same rule as the "dependency direction" in the stack's `architecture-principles.md` — SOLID and the architecture layering reinforce each other, they're not separate concerns.
 
-Apply these pragmatically: they're a guide for keeping code changeable, not a checklist to satisfy for its own sake. This doesn't apply to injected dependencies — those always get an interface/abstraction, from the first implementation, per the stack's `architecture-principles.md` dependency rule. It's about internal structure: don't split a class into multiple pieces or add extra indirection with no real boundary or reason to change — that's premature abstraction, which the stack's `architecture-principles.md` already warns against.
+Apply these principles pragmatically. Follow the stack's `architecture-principles.md` for when an injected dependency needs an interface. Split a class when its responsibilities have distinct reasons to change.
 
 ## Architecture
 

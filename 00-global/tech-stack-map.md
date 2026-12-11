@@ -25,7 +25,7 @@ Decision map: given a project's shape, which technology to reach for. This is th
 
 | Project shape | Choice | Notes |
 | --- | --- | --- |
-| Every project that needs a backend | [aspnet-core](../03-backend/aspnet-core/aspnet-core.md) or [spring-boot](../03-backend/spring-boot/spring-boot.md) | Equivalent defaults, pick per the team/project's existing language ecosystem (.NET vs Java) — neither is a "smaller" choice. Default even for small APIs. Both always use Clean Architecture and Controllers — no size-based call to make. |
+| Every project that needs a backend | [aspnet-core](../03-backend/aspnet-core/aspnet-core.md) or [spring-boot](../03-backend/spring-boot/spring-boot.md) | Equivalent defaults, pick per the team/project's existing language ecosystem (.NET vs Java) — neither is a "smaller" choice. Default even for small APIs. Both use Vertical Slice Architecture with feature controllers. |
 
 ## Containerization
 

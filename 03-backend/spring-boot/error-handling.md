@@ -8,7 +8,7 @@ Stack-specific additions to [error-handling-principles](../../00-global/error-ha
 
 ## Exception handling
 
-- **Mandatory**: a single **`@RestControllerAdvice`** class (one per application, or per bounded context in a large Clean-Architecture project) with `@ExceptionHandler` methods per exception type — the one place exceptions get mapped to HTTP responses. Never a try/catch scattered per controller method.
+- **Mandatory**: a single **`@RestControllerAdvice`** class (one per application) with `@ExceptionHandler` methods per exception type — the one place exceptions get mapped to HTTP responses. Never a try/catch scattered per controller method.
 - Responses follow **RFC 7807 `ProblemDetails`** (Spring's `ProblemDetail`/`ResponseEntityExceptionHandler` support) — a consistent shape (`type`, `title`, `status`, `detail`, `instance`) across every error response, not an ad-hoc JSON shape per exception.
 
 ## Logging

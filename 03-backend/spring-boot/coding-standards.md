@@ -60,7 +60,7 @@ Stack-specific additions to [engineering-principles](../../00-global/engineering
 
 ## Architecture
 
-- The empty-folder rule ([engineering-principles](../../00-global/engineering-principles.md)) covers packages and modules too, not just folders — a `domain`/`application`/`infrastructure`/`api` module or package is created only when it gets its first class.
+- Create a feature or operation package when it gets its first class, following [engineering-principles](../../00-global/engineering-principles.md).
 
 ## Comments
 

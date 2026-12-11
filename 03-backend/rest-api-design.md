@@ -82,6 +82,12 @@ Used on every backend project that exposes a REST API — [aspnet-core](aspnet-c
 - Filters are query params named after the field they filter (e.g. `GET /orders?status=Active&created_after=2026-01-01`), applied server-side *before* pagination — never a single opaque "filter" blob param unless the filtering surface is genuinely generic/dynamic enough to need one.
 - The envelope type, default/max page size constants, and query-param names are defined once per project and reused by every paginated endpoint — never redefined per feature, per [engineering-principles](../00-global/engineering-principles.md)'s DRY rule.
 
+## Request and response bodies
+
+Define a request DTO for the fields clients may submit and a response DTO for each operation that returns resource data. Map these explicitly at the HTTP boundary or inside the operation. Persistence entities stay internal. For example, `CreateOrderRequest` carries the items and `CreateOrderResponse` exposes the assigned ID, status and total.
+
+Path and query parameters can stand on their own. A GET by ID needs only the route parameter and a response DTO. A cancellation that takes an ID from the route and returns `204 No Content` needs neither body DTO. Errors use the shared error contract.
+
 ## Documented via OpenAPI, no exceptions
 
 **Every endpoint must be documented via OpenAPI — no exceptions.** The generated spec is what a frontend/mobile consumer or an API client generator actually reads — an undocumented endpoint is a broken contract, not a cosmetic gap.

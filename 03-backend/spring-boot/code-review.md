@@ -22,7 +22,7 @@ On top of the minimum in [code-review](../../00-global/code-review.md)'s securit
 
 ## Anti-patterns
 
-- Persistence/API objects leaking into the presentation or API layer:
+- Check that each operation binds and returns DTOs for its HTTP bodies. Flag persistence entities exposed by a controller:
 
 ```java
   // Bad — the JPA entity returned straight from the controller
