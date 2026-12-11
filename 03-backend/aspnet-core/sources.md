@@ -30,14 +30,9 @@ Curated index of this stack's own official documentation — the vetted entry po
 - OpenAPI support overview in ASP.NET Core: <https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview>
 - Generate OpenAPI documents (`AddOpenApi`, `MapOpenApi`): <https://learn.microsoft.com/aspnet/core/fundamentals/openapi/aspnetcore-openapi>
 
-## Scalar
+## Swagger UI
 
-- ASP.NET Core integration (`Scalar.AspNetCore`, `MapScalarApiReference`): <https://guides.scalar.com/scalar/scalar-api-references/net-integration>
-
-## Asp.Versioning
-
-- Getting started with `Asp.Versioning.Http`: <https://dotnet.github.io/aspnet-api-versioning/getting-started.html>
-- URL path/segment versioning for MVC controllers: <https://dotnet.github.io/aspnet-api-versioning/aspnet-core/how-to/version-by-url.html>
+- Swagger UI middleware for ASP.NET Core: <https://github.com/domaindrivendev/Swashbuckle.AspNetCore#swashbuckleaspnetcoreswaggerui>
 
 ## FluentValidation
 

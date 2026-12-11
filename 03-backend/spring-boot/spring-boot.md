@@ -61,7 +61,7 @@ backend/
 
 Documented via OpenAPI — see [rest-api-design](../rest-api-design.md) for the mandate and the restraint rule on DTO docs; this note only adds Spring Boot's own library and mechanism.
 
-- **springdoc-openapi** (`springdoc-openapi-starter-webmvc-ui` dependency) generates the OpenAPI 3 document and serves Swagger UI at `/swagger-ui.html` — the standard, actively-maintained library for this in Spring Boot. Springfox is legacy/unmaintained and never used on a new project.
+- Use `springdoc-openapi-starter-webmvc-ui` to generate the OpenAPI document and serve Swagger UI at `/swagger-ui.html`.
 - Every `@RestController` gets `@Tag(name = "...", description = "...")`; every endpoint method gets `@Operation(summary = "...")` plus an `@ApiResponse` per possible response status the method can actually return, including error responses mapped by the `@RestControllerAdvice`:
 
 ```java
@@ -77,9 +77,8 @@ Documented via OpenAPI — see [rest-api-design](../rest-api-design.md) for the 
 
 ## API versioning
 
-Versioned via the URL path — see [rest-api-design](../rest-api-design.md) for the mandate; this note only adds Spring Boot's own mechanism.
+Put the major version directly in the controller mapping, for example `@RequestMapping("/api/v1/orders")`, following [rest-api-design](../rest-api-design.md).
 
-- Spring has no equivalent to `Asp.Versioning` as an official/standard library — URI path versioning is done directly: the version prefix is baked into the class-level `@RequestMapping("/api/v1/orders")` (or a shared constant, per [engineering-principles](../../00-global/engineering-principles.md)'s magic-string rule), not added via a third-party versioning framework. The Java ecosystem doesn't converge on one versioning library the way some other ecosystems do, so this direct approach is the idiomatic default here, not a workaround.
 - When a breaking change forces a `v2`, it's a **new controller class** (`OrdersV2Controller` mapped to `/api/v2/orders`), not a version parameter branching inside the same controller — keeps each version's logic independently readable and removable once the old version is retired.
 
 ## API conventions — pagination & filtering

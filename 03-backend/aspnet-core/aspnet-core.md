@@ -48,7 +48,7 @@ ASP.NET Core's own built-in authentication/authorization middleware (`Microsoft.
 Documented via OpenAPI — see [rest-api-design](../rest-api-design.md) for the mandate and the restraint rule on DTO docs; this note only adds ASP.NET Core's own library and mechanism.
 
 - **`Microsoft.AspNetCore.OpenApi`** (`AddOpenApi()` / `app.MapOpenApi()`, built into the SDK since .NET 9) generates the OpenAPI document — no Swashbuckle needed just for generation.
-- **Scalar** (`Scalar.AspNetCore` package, `app.MapScalarApiReference()`) serves the interactive UI at `/scalar/v1` — the default UI for new projects. Swagger UI (`Swashbuckle.AspNetCore.SwaggerUI`) is an acceptable fallback only if a project has a specific reason to keep it, not the default choice going forward.
+- Use Swagger UI (`Swashbuckle.AspNetCore.SwaggerUI`) at `/swagger`. In the same block as `app.MapOpenApi()`, call `app.UseSwaggerUI(options => options.SwaggerEndpoint("../openapi/v1.json", "API v1"))` to point the UI at the generated document.
 - XML doc comments (`/// <summary>`) on every action, plus `[ProducesResponseType]` for every possible response status the action can actually return:
 
   ```csharp
@@ -64,11 +64,7 @@ Documented via OpenAPI — see [rest-api-design](../rest-api-design.md) for the 
 
 ## API versioning
 
-Versioned via the URL path — see [rest-api-design](../rest-api-design.md) for the mandate; this note only adds ASP.NET Core's own library and mechanism.
-
-- **`Asp.Versioning.Mvc`** — the maintained successor to the archived `Microsoft.AspNetCore.Mvc.Versioning`, still the standard library for this.
-- `[ApiVersion("1.0")]` on the controller class, `[Route("api/v{version:apiVersion}/[controller]")]` instead of the bare `api/[controller]` template.
-- **`Asp.Versioning.Mvc.ApiExplorer`** is also required, with `AddApiExplorer(options => options.SubstituteApiVersionInUrl = true)` in `Program.cs`. Without it, `[ApiVersion]`/`.HasApiVersion(...)` still resolve routes correctly at runtime, but the OpenAPI document generated for Scalar keeps the literal `{version}` placeholder in every path instead of the resolved `v1`/`v2` segment — this is what actually makes the versioned routes show up correctly in the docs, not just work in the browser's address bar.
+Put the major version directly in the controller route, for example `[Route("api/v1/orders")]`. For a breaking change, add a controller at `api/v2/orders` and keep v1 available during migration, per [rest-api-design](../rest-api-design.md).
 
 ## API conventions — pagination & filtering
 
