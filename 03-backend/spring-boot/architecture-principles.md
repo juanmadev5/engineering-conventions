@@ -9,7 +9,7 @@ tags: [spring-boot, architecture]
 Organize code by feature and then by operation. Keep a small feature together until separate operation folders make it easier to navigate. See the [project layout](spring-boot.md#project-structure) for an example.
 
 - A feature controller handles routing, binding and HTTP status codes. Inject the operation it calls through the constructor.
-- Keep the operation, its request and response DTOs, and any operation-specific validation or mapping together. An operation can inject the feature's Spring Data repository and use `@Transactional` for a write operation. Use an interface when a consumer needs a meaningful boundary, such as a payment provider.
+- Keep the operation, its request and response DTOs, and any operation-specific validation or mapping together. The service defines the [transaction boundary](spring-boot.md#service-transactions) for its repository calls. Use an interface when a consumer needs a meaningful boundary, such as a payment provider.
 - Put rules shared by operations on the feature model. For example, test whether an order can be cancelled directly on the order without starting an HTTP server or database. Exercise database queries and writes in integration tests.
 - Keep types used by several operations in their feature. Move a contract or infrastructure component into a shared location when several features actually use it.
 

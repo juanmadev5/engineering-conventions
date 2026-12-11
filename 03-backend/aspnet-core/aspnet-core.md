@@ -94,6 +94,14 @@ Mandatory before considering any task done — see [engineering-principles](../.
   - Wrap the upgrade in a Postgres advisory lock (`pg_advisory_lock`/`pg_advisory_unlock` with a stable, arbitrary numeric key) around the DbUp run — this is what makes it safe for multiple replicas to start simultaneously: only one actually runs pending scripts, the rest block on the lock and find nothing pending once they get it.
   - EF Core's `DbContext`/Fluent API configuration must match the schema the SQL scripts already created — the entity mappings describe an existing schema, they never generate one. No `Migrations/` folder, no `dotnet ef database update`.
 
+### Transactions in feature operations
+
+The operation that coordinates a business change owns the save. For example, `CreateOrder` updates a tracked product's stock and adds the order using the same `AppDbContext`, then calls `SaveChangesAsync(ct)` once. Helpers stage their changes on that context and leave the save to the caller. A read-only operation needs no save.
+
+EF Core wraps the writes from that save in one transaction. If inserting the order fails, the stock update rolls back too. Reads performed before the save are outside its automatic transaction, so stock reservations under concurrent requests also need concurrency control.
+
+When an operation requires multiple saves that must succeed together, open a transaction with `await using` and `BeginTransactionAsync(ct)` before the first save. Call `CommitAsync(ct)` only after the final save succeeds. If an exception exits the scope before commit, disposing the transaction rolls it back.
+
 ## Caching
 
 **Redis** — `Microsoft.Extensions.Caching.StackExchangeRedis` (`IDistributedCache`) for straightforward key/value caching, or `StackExchange.Redis` directly when more control is needed (pub/sub, specific data structures).

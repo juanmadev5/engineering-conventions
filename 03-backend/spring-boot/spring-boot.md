@@ -115,6 +115,11 @@ Mandatory before considering any task done — see [engineering-principles](../.
 - **Bean Validation** (`jakarta.validation.constraints` — `@NotBlank`, `@Email`, `@Size`, etc.) directly on request DTOs, combined with `@Valid` on the controller method parameter. This is a deliberate, stack-appropriate choice: it's the dominant, actively-maintained idiom in modern Spring Boot (built into `spring-boot-starter-validation`), even though it means validation lives on the DTO rather than in a separate validator class. Don't try to force a decoupled-validator pattern here just for the sake of a "cleaner" separation — it would fight the framework.
 - For validation rules that genuinely can't be expressed as an annotation (cross-field checks, rules needing a repository lookup), use a custom `@Constraint`/`ConstraintValidator` pair, or a small dedicated method in the service layer invoked before the write — not ad-hoc `if` checks scattered through controller code.
 
+## Service transactions
+
+- Annotate a public service method that writes to the database with Spring's `@Transactional`. For example, `CreateOrder.execute()` saves the order and updates stock in the same transaction. With default propagation, both repositories participate in the service transaction. An unchecked exception or `Error` that escapes the method rolls back both writes. Specify `rollbackFor` when a checked exception should also cause rollback.
+- Use `@Transactional(readOnly = true)` for a service method that only queries the database, such as `GetOrder.execute()`. This still uses a transaction and gives the persistence provider a read-only hint. A service containing only queries can declare the annotation on the class.
+
 ## Request flow
 
 - No mediator library is used. `@RestController` classes inject `@Service` beans directly via constructor injection (Spring's own DI container — no external DI library needed here) — the idiomatic Spring pattern, keeping the codebase approachable.
