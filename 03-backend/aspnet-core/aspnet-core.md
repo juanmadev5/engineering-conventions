@@ -86,7 +86,24 @@ Mandatory before considering any task done — see [engineering-principles](../.
 
 ## Data access
 
-- **EF Core** is the ORM/query layer only — entity configuration via **Fluent API** (`IEntityTypeConfiguration<T>` per entity), not data annotations, keeps mapping concerns out of the domain/entity classes. Table/column naming follows Postgres's `snake_case` convention, configured explicitly rather than relying on a default naming convention that might drift.
+Keep EF Core Fluent API mappings in `AppDbContext.cs`. Give each entity a private method and call it explicitly from `OnModelCreating`. Configure table and column names in PostgreSQL `snake_case`, relationships, indexes, conversions and query filters there. The DbUp SQL scripts define the schema.
+
+```csharp
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    ConfigureOrder(modelBuilder.Entity<Order>());
+}
+
+private static void ConfigureOrder(EntityTypeBuilder<Order> order)
+{
+    order.ToTable("orders");
+    order.HasKey(o => o.Id);
+    order.Property(o => o.Id).HasColumnName("id");
+}
+```
+
+Keep shared mapping rules in typed private helpers on the same context. For tenant-scoped entities, call the helper explicitly from each applicable mapping and have the query filter read the current tenant from the context. This keeps the scope of each filter visible during review. Avoid separate `IEntityTypeConfiguration<T>` files, assembly scanning with `ApplyConfigurationsFromAssembly`, and reflection to attach mappings or filters.
+
 - **Schema changes never go through `dotnet ef migrations` / EF Core Migrations.** Every SQL database backend uses **DbUp** (`dbup-postgresql`) with hand-written, versioned SQL scripts instead — this is mandatory, not a per-project choice:
   - Scripts live in `db/migration/` in the API project, named `V{number}__{description}.sql` (e.g. `V001__schema.sql`, `V002__performance_indexes.sql`), zero-padded and strictly sequential. Once a script has shipped (merged, let alone deployed), it's never edited — a schema change after the fact is a new script, same as an immutable migration in any system.
   - Scripts are embedded as assembly resources (`<EmbeddedResource Include="db\migration\**\*.sql" />` in `Api.csproj`). At startup, pass the API assembly to `WithScriptsEmbeddedInAssembly`.

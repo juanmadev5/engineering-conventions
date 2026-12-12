@@ -22,8 +22,7 @@ Curated index of this stack's own official documentation — the vetted entry po
 
 ## EF Core
 
-- Fluent API model configuration, `IEntityTypeConfiguration<TEntity>` grouping pattern: <https://learn.microsoft.com/ef/core/modeling/>
-- `IEntityTypeConfiguration<TEntity>` interface reference: <https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.ientitytypeconfiguration-1>
+- Fluent API and model configuration in `OnModelCreating`: <https://learn.microsoft.com/ef/core/modeling/>
 
 ## Microsoft.AspNetCore.OpenApi
 
