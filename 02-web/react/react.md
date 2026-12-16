@@ -4,7 +4,7 @@ tags: [web, react, typescript, vite]
 
 # React
 
-See [tech-stack-map](../../00-global/tech-stack-map.md) for when to choose React. Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
+React + TypeScript + Vite web stack. Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
 
 ## Scaffolding
 

@@ -4,7 +4,7 @@ tags: [backend, aspnet-core, dotnet, csharp]
 
 # ASP.NET Core
 
-Default .NET backend — see [tech-stack-map](../../00-global/tech-stack-map.md). Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
+Default .NET backend. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
 
 ## Project structure
 

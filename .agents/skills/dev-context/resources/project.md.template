@@ -1,0 +1,23 @@
+# Project Conventions Overlay
+
+Project-specific paths, decisions, and reference features built on top of `docs/conventions/base/`. Never duplicate rules from `base/` here — only add what is specific to this repository.
+
+## Service layout & real paths
+
+- `<TODO: list real root directories per service, e.g. frontend/, backend/, app/>`
+
+## Per-project decisions
+
+{{QUESTIONS_SECTION}}
+
+## Reference features ("Adding something new")
+
+Copy these existing features when implementing new ones:
+
+- `<TODO: link to the canonical reference feature(s) once the first feature is implemented>`
+
+## Day-1 mechanical enforcement checklist
+
+Wire these up during project bootstrap so tooling catches violations automatically instead of relying on prompt memory:
+
+{{MECHANICAL_CHECKS_SECTION}}

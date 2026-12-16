@@ -4,7 +4,7 @@ tags: [backend, spring-boot, java, maven]
 
 # Spring Boot
 
-Default Java backend — see [tech-stack-map](../../00-global/tech-stack-map.md). Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
+Default Java backend. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
 
 ## Build tool
 

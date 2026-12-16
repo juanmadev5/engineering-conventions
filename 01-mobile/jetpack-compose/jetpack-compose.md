@@ -4,7 +4,7 @@ tags: [mobile, android, jetpack-compose, kotlin]
 
 # Android Jetpack Compose
 
-Android-native UI toolkit — see [tech-stack-map](../../00-global/tech-stack-map.md) for when this is chosen over cross-platform mobile. Builds on `00-global/`.
+Android-native UI toolkit. Builds on `00-global/`.
 
 ## Architecture: UI / Domain / Data (MVVM)
 

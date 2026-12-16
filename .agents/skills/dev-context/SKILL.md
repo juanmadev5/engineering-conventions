@@ -1,0 +1,84 @@
+---
+name: dev-context
+description: >-
+  Bootstrap, sync, and verify project engineering conventions from dev-context-system.
+  Use when initializing a new project's AGENTS.md, CONTRIBUTING.md, and docs/conventions/,
+  when syncing an existing project with upstream rule updates from dev-context-system,
+  or when auditing a project's conventions and day-1 mechanical checks.
+---
+
+# Dev Context Skill
+
+Automates copying verbatim rules from `dev-context-system` into a target project and generating a thin, task-routed project overlay — avoiding paraphrasing drift and keeping every consuming project self-contained.
+
+All file lists, task triggers, and day-1 mechanical checks live in [stacks.json](./resources/stacks.json) and are executed by [compose.py](./scripts/compose.py) (Python 3 standard library only, zero external dependencies).
+
+## Workflow 1: Bootstrap a new project
+
+1. **Pick or confirm the stack(s)** using [tech-stack-map](../../../00-global/tech-stack-map.md).
+2. **Ask the developer the required per-project questions before generating code** (never assume them):
+   - **Web / Mobile**: which UI language(s) the app supports (and for Flutter, whether multi-language i18n is needed).
+   - **Backend**: whether it exposes a REST API, and which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC).
+   - **Git**: whether to initialize a git repository and (separately) add a remote.
+3. **Run `compose.py compose`** pointing at the target project root:
+
+```bash
+python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py compose \
+  --target <project-root> \
+  --stacks <comma-separated-stacks> \
+  [--no-rest-api]
+```
+
+This creates:
+- `docs/conventions/base/` — verbatim copies of only the selected layers (`00-global/`, applicable category notes, and selected stack folders) with relative links preserved intact.
+- `docs/conventions/base/.context-origin.json` — origin commit SHA, selected stacks, and exact copied file list.
+- `AGENTS.md` — concise entry point with always-on rules, commands that must pass, and a **Before doing X, read Y** trigger table scoped strictly to the project's stacks.
+- `CONTRIBUTING.md` — points new contributors at `AGENTS.md` and `docs/conventions/`.
+- `docs/conventions/project.md` — project overlay with per-project answers, real paths, reference features, and the **Day-1 mechanical enforcement checklist**.
+
+4. **Fill in the `<TODO: ...>` placeholders** in `<project-root>/AGENTS.md` and `<project-root>/docs/conventions/project.md`:
+   - Set the project name, real service directories, and exact commands per service (adjust working directories if it's a multi-service monorepo).
+   - Record the developer's answers to every per-project question.
+   - Leave no rule paraphrased or duplicated from `docs/conventions/base/`.
+   - Record any intentional exception under `## Deliberate deviations` in `AGENTS.md` — **never edit files inside `docs/conventions/base/`**.
+5. **Wire up the Day-1 mechanical enforcement checklist** in `docs/conventions/project.md` during initial project scaffolding (linters, `.editorconfig`/Checkstyle rules, lockfiles, `.gitignore`, locale parity test, global error handlers) so tooling catches violations automatically instead of relying on prompt memory. Check off each item as it is verified.
+6. **Verify** the generated conventions:
+
+```bash
+python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py verify \
+  --target <project-root>
+```
+
+Confirm exit code `0` (all relative links stay inside the project, `base/` matches its origin SHA, and no `<TODO: ...>` remains). Once the first canonical feature is built, link it under `## Reference features` in `docs/conventions/project.md`.
+
+## Workflow 2: Sync an existing project with upstream updates
+
+1. **Inspect what changed** for this project's exact stacks since its origin commit:
+
+```bash
+python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py diff \
+  --target <project-root> --patch
+```
+
+2. **Apply the update** to `docs/conventions/base/` (preserves `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/project.md`):
+
+```bash
+python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py sync \
+  --target <project-root>
+```
+
+3. If `sync` reports added or removed notes, update the `## Before doing X, read Y` table in `AGENTS.md` (and check whether any new mechanical check should be added to `docs/conventions/project.md`).
+4. **Verify**:
+
+```bash
+python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py verify \
+  --target <project-root>
+```
+
+## Workflow 3: Audit / verify a project's conventions
+
+Run `compose.py verify --target <project-root>` to confirm:
+- No relative link escapes the project or points back to `dev-context-system`.
+- No broken file links or heading anchors exist across `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/`.
+- No files inside `docs/conventions/base/` were edited directly (deviations belong in `AGENTS.md`).
+- No unresolved `<TODO: ...>` placeholders remain.

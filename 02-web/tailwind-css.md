@@ -4,7 +4,7 @@ tags: [web, css, tailwind]
 
 # Tailwind CSS
 
-Used for styling on **every** web project regardless of framework — see [tech-stack-map](../00-global/tech-stack-map.md).
+Used for styling on **every** web project regardless of framework.
 
 ## Conventions
 

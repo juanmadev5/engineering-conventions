@@ -4,7 +4,7 @@ tags: [web, vue, typescript]
 
 # Vue.js
 
-Default for medium/small web apps — see [tech-stack-map](../../00-global/tech-stack-map.md). Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
+Vue 3 + TypeScript + Vite web stack. Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
 
 ## Scaffolding
 

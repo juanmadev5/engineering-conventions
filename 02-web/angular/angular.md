@@ -4,7 +4,7 @@ tags: [web, angular, typescript]
 
 # Angular
 
-Default for complex web apps with heavy business logic — see [tech-stack-map](../../00-global/tech-stack-map.md). Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
+Default for complex web apps with heavy business logic. Builds on `00-global/`, [web architecture](../architecture.md), [web-conventions](../web-conventions.md), [tailwind-css](../tailwind-css.md), and [internationalization](../internationalization.md).
 
 ## Scaffolding
 

@@ -1,0 +1,31 @@
+# AGENTS.md
+
+Project conventions and working rules for AI coding agents and developers. Read this first, then consult only the relevant convention notes below for the task at hand.
+
+## Project
+
+- **Name**: `<TODO: project name>`
+- **Stacks**: {{STACKS_LIST}}
+- **Project overlay** (real paths, reference features, domain decisions, day-1 checks): [project.md](docs/conventions/project.md)
+
+## Always-on rules
+
+- **Ask before assuming** domain/business decisions not documented here or in [project.md](docs/conventions/project.md).
+- **Never commit proactively** — only commit when explicitly asked, and never add `Co-Authored-By` or AI-attribution trailers.
+- **Never commit `.env` or secret config overrides** — keep `.gitignore` proactively up to date.
+- **Never edit files under `docs/conventions/base/`** directly — those are verbatim rules synced from the context library; record any deliberate project exception under [Deliberate deviations](#deliberate-deviations) below.
+- **No task is done** until static analysis, relevant tests, and a full diff self-review pass.
+
+## Commands that must pass
+
+{{COMMANDS_SECTION}}
+
+## Before doing X, read Y
+
+| Task | Read |
+| --- | --- |
+{{TRIGGERS_TABLE}}
+
+## Deliberate deviations
+
+_None yet. Record any intentional departure from `docs/conventions/base/` here with the reason._

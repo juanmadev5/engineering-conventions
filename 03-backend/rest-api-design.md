@@ -4,7 +4,7 @@ tags: [backend, api, rest]
 
 # REST API Design
 
-Used on every backend project that exposes a REST API — see [tech-stack-map](../00-global/tech-stack-map.md). Read alongside the backend category notes and the chosen backend stack's folder.
+Used on every backend project that exposes a REST API. Read alongside the backend category notes and the chosen backend stack's folder.
 
 ## Resources, not actions
 

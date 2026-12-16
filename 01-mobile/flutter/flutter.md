@@ -4,7 +4,7 @@ tags: [mobile, flutter, dart]
 
 # Flutter
 
-Cross-platform mobile. Default choice for mobile projects shipping on both iOS and Android from one codebase — see [tech-stack-map](../../00-global/tech-stack-map.md). Builds on `00-global/`.
+Cross-platform mobile (iOS and Android from one codebase). Builds on `00-global/`.
 
 ## Architecture: UI / Domain / Data (MVVM)
 

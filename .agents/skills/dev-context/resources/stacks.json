@@ -1,0 +1,311 @@
+{
+  "global": {
+    "always": [
+      "00-global/architecture-principles.md",
+      "00-global/engineering-principles.md",
+      "00-global/code-review.md",
+      "00-global/testing-principles.md",
+      "00-global/error-handling-principles.md",
+      "00-global/sources-policy.md",
+      "00-global/git-conventions.md",
+      "00-global/dependency-management.md",
+      "00-global/docker.md",
+      "00-global/readme-conventions.md"
+    ],
+    "ui": [
+      "00-global/responsive-design.md"
+    ],
+    "triggers": [
+      {
+        "task": "Designing boundaries, interfaces, or new folders",
+        "read": ["00-global/architecture-principles.md"]
+      },
+      {
+        "task": "Writing code (naming, DRY/SOLID, comments, ternaries, DoD)",
+        "read": ["00-global/engineering-principles.md"]
+      },
+      {
+        "task": "Handling errors, logging, or correlation IDs",
+        "read": ["00-global/error-handling-principles.md"]
+      },
+      {
+        "task": "Writing tests",
+        "read": ["00-global/testing-principles.md"]
+      },
+      {
+        "task": "Self-reviewing or reviewing a PR",
+        "read": ["00-global/code-review.md"]
+      },
+      {
+        "task": "Git workflow, branches, commits, or PRs",
+        "read": ["00-global/git-conventions.md"]
+      },
+      {
+        "task": "Adding or updating dependencies",
+        "read": ["00-global/dependency-management.md"]
+      },
+      {
+        "task": "Adding Dockerfile or docker-compose.yml",
+        "read": ["00-global/docker.md"]
+      },
+      {
+        "task": "Updating README or consulting external docs",
+        "read": ["00-global/readme-conventions.md", "00-global/sources-policy.md"]
+      }
+    ],
+    "mechanicalChecks": [
+      "`.gitignore` lists `.env`, local secret/config overrides, build output, and dependency directories before the first commit.",
+      "No `Co-Authored-By` or AI-attribution trailers in commits."
+    ]
+  },
+  "categories": {
+    "mobile": {
+      "ui": true,
+      "shared": [],
+      "triggers": [
+        {
+          "task": "Responsive layouts and safe areas (mobile)",
+          "read": ["00-global/responsive-design.md"]
+        }
+      ],
+      "mechanicalChecks": []
+    },
+    "web": {
+      "ui": true,
+      "shared": [
+        "02-web/architecture.md",
+        "02-web/web-conventions.md",
+        "02-web/tailwind-css.md",
+        "02-web/internationalization.md"
+      ],
+      "triggers": [
+        {
+          "task": "Placing files or adding a feature/operation/setting (web)",
+          "read": ["02-web/architecture.md", "../project.md"]
+        },
+        {
+          "task": "Web conventions, pnpm, forms, HTTP error normalization, logging",
+          "read": ["02-web/web-conventions.md"]
+        },
+        {
+          "task": "Styling, semantic color tokens, or responsive layouts (web)",
+          "read": ["00-global/responsive-design.md", "02-web/tailwind-css.md"]
+        },
+        {
+          "task": "User-facing text or locale files (web)",
+          "read": ["02-web/internationalization.md"]
+        }
+      ],
+      "mechanicalChecks": [
+        "`packageManager` pinned in `package.json` and matched in the Dockerfile; `pnpm-lock.yaml` committed (no `package-lock.json`/`yarn.lock`).",
+        "Locale parity test wired up: fails if locale JSON files don't share the exact same keys.",
+        "If backend lives in the same repo: test fails if any API error code lacks a client translation.",
+        "Vulnerability check command documented/wired: `pnpm audit`."
+      ]
+    },
+    "backend": {
+      "ui": false,
+      "shared": [
+        "03-backend/architecture.md",
+        "03-backend/backend-conventions.md"
+      ],
+      "restApi": [
+        "03-backend/rest-api-design.md"
+      ],
+      "triggers": [
+        {
+          "task": "Placing files or adding a feature/operation/setting (backend)",
+          "read": ["03-backend/architecture.md", "../project.md"]
+        },
+        {
+          "task": "Config/secrets, SQL migrations, Redis, request flow, backend tests",
+          "read": ["03-backend/backend-conventions.md"]
+        }
+      ],
+      "restApiTriggers": [
+        {
+          "task": "Designing or changing REST endpoints, DTOs, pagination, errors, OpenAPI",
+          "read": ["03-backend/rest-api-design.md"]
+        }
+      ],
+      "mechanicalChecks": [
+        "Environment-specific config files with secrets are listed in `.gitignore`; placeholder template exists in the API's `README.md`.",
+        "SQL migrations run via versioned scripts in `db/migration/` (ORM auto-DDL / code-generated migrations disabled)."
+      ]
+    }
+  },
+  "stacks": {
+    "flutter": {
+      "category": "mobile",
+      "path": "01-mobile/flutter",
+      "main": "flutter.md",
+      "files": [
+        "01-mobile/flutter/flutter.md",
+        "01-mobile/flutter/testing.md",
+        "01-mobile/flutter/error-handling.md",
+        "01-mobile/flutter/code-review.md",
+        "01-mobile/flutter/sources.md"
+      ],
+      "commands": [
+        "flutter analyze",
+        "flutter test"
+      ],
+      "questions": [
+        "Does the Flutter app need multiple languages (enables `flutter_localizations` + `intl` + ARB files from day one)?"
+      ],
+      "mechanicalChecks": [
+        "`flutter analyze` (or `dart analyze`) passes clean with zero warnings/lints.",
+        "`FlutterError.onError`, `PlatformDispatcher.instance.onError`, and release `ErrorWidget.builder` wired at startup."
+      ]
+    },
+    "jetpack-compose": {
+      "category": "mobile",
+      "path": "01-mobile/jetpack-compose",
+      "main": "jetpack-compose.md",
+      "files": [
+        "01-mobile/jetpack-compose/jetpack-compose.md",
+        "01-mobile/jetpack-compose/testing.md",
+        "01-mobile/jetpack-compose/error-handling.md",
+        "01-mobile/jetpack-compose/code-review.md",
+        "01-mobile/jetpack-compose/sources.md"
+      ],
+      "commands": [
+        "./gradlew lint",
+        "./gradlew detekt",
+        "./gradlew test"
+      ],
+      "questions": [
+        "Does the Android app need multiple languages (affects `strings.xml` key organization and `plurals` from day one)?"
+      ],
+      "mechanicalChecks": [
+        "`./gradlew lint` and `./gradlew detekt` configured and passing clean.",
+        "Custom `Thread.UncaughtExceptionHandler` and release `Timber.Tree` wired at startup."
+      ]
+    },
+    "angular": {
+      "category": "web",
+      "path": "02-web/angular",
+      "main": "angular.md",
+      "files": [
+        "02-web/angular/angular.md",
+        "02-web/angular/testing.md",
+        "02-web/angular/error-handling.md",
+        "02-web/angular/code-review.md",
+        "02-web/angular/sources.md"
+      ],
+      "commands": [
+        "pnpm tsc --noEmit",
+        "pnpm eslint .",
+        "pnpm test"
+      ],
+      "questions": [
+        "Which UI language(s) does the Angular app support?"
+      ],
+      "mechanicalChecks": [
+        "`pnpm tsc --noEmit` and `pnpm eslint .` (with `@angular-eslint`) pass clean.",
+        "Jest + Angular Testing Library configured (replacing Jasmine/Karma), Transloco set up, and central `HttpInterceptor` + `GlobalErrorHandler` wired."
+      ]
+    },
+    "react": {
+      "category": "web",
+      "path": "02-web/react",
+      "main": "react.md",
+      "files": [
+        "02-web/react/react.md",
+        "02-web/react/testing.md",
+        "02-web/react/error-handling.md",
+        "02-web/react/code-review.md",
+        "02-web/react/sources.md"
+      ],
+      "commands": [
+        "pnpm tsc --noEmit",
+        "pnpm eslint .",
+        "pnpm test"
+      ],
+      "questions": [
+        "Which UI language(s) does the React app support?"
+      ],
+      "mechanicalChecks": [
+        "`pnpm tsc --noEmit` and `pnpm eslint .` (with `eslint-plugin-react-hooks`) pass clean.",
+        "Vitest + React Testing Library + MSW, `react-i18next`, `useZodForm`, central API client wrapper, and top-level React Error Boundary wired."
+      ]
+    },
+    "vuejs": {
+      "category": "web",
+      "path": "02-web/vuejs",
+      "main": "vuejs.md",
+      "files": [
+        "02-web/vuejs/vuejs.md",
+        "02-web/vuejs/testing.md",
+        "02-web/vuejs/error-handling.md",
+        "02-web/vuejs/code-review.md",
+        "02-web/vuejs/sources.md"
+      ],
+      "commands": [
+        "pnpm vue-tsc --noEmit",
+        "pnpm eslint .",
+        "pnpm test"
+      ],
+      "questions": [
+        "Which UI language(s) does the Vue.js app support?"
+      ],
+      "mechanicalChecks": [
+        "`pnpm vue-tsc --noEmit` and `pnpm eslint .` (with `eslint-plugin-vue`) pass clean.",
+        "Vitest + Vue Test Utils + MSW, `vue-i18n`, `useZodForm` (VeeValidate 4 + Zod 3), central API client wrapper, and `app.config.errorHandler` wired."
+      ]
+    },
+    "aspnet-core": {
+      "category": "backend",
+      "path": "03-backend/aspnet-core",
+      "main": "aspnet-core.md",
+      "files": [
+        "03-backend/aspnet-core/aspnet-core.md",
+        "03-backend/aspnet-core/testing.md",
+        "03-backend/aspnet-core/error-handling.md",
+        "03-backend/aspnet-core/code-review.md",
+        "03-backend/aspnet-core/sources.md"
+      ],
+      "commands": [
+        "dotnet build",
+        "dotnet format --verify-no-changes",
+        "dotnet test"
+      ],
+      "questions": [
+        "Which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC)?"
+      ],
+      "mechanicalChecks": [
+        "`.editorconfig` enables `IDE0005` (unused usings) and `IDE0130` (namespace matches folder) as warnings, with `EnforceCodeStyleInBuild=true`.",
+        "`<GenerateDocumentationFile>true</GenerateDocumentationFile>` enabled in `.csproj` for OpenAPI XML comments.",
+        "`packages.lock.json` enabled in `Directory.Build.props`, exact NuGet versions only, and `--locked-mode` in the Dockerfile.",
+        "`dotnet list package --vulnerable` documented/wired.",
+        "DbUp (`dbup-postgresql`) with Postgres advisory lock, `IExceptionHandler` + `ProblemDetails`, FluentValidation action filter, and `DispatchProxy` operation logging decorator wired."
+      ]
+    },
+    "spring-boot": {
+      "category": "backend",
+      "path": "03-backend/spring-boot",
+      "main": "spring-boot.md",
+      "files": [
+        "03-backend/spring-boot/spring-boot.md",
+        "03-backend/spring-boot/testing.md",
+        "03-backend/spring-boot/error-handling.md",
+        "03-backend/spring-boot/code-review.md",
+        "03-backend/spring-boot/sources.md"
+      ],
+      "commands": [
+        "mvn compile",
+        "mvn checkstyle:check",
+        "mvn test"
+      ],
+      "questions": [
+        "Which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC)?"
+      ],
+      "mechanicalChecks": [
+        "Checkstyle configured with `UnusedImports` and `PackageDeclaration` (`mvn checkstyle:check` passes clean).",
+        "`spring.jpa.hibernate.ddl-auto` set to `validate` (or `none`) in every environment; Flyway runs migrations from `src/main/resources/db/migration/`.",
+        "Exact versions in `pom.xml` (no version ranges); `mvn org.owasp:dependency-check:check` documented/wired.",
+        "Single `@RestControllerAdvice` mapping `MethodArgumentNotValidException` to `422` + `ProblemDetail`, correlation-ID `Filter` clearing MDC, and operation logging `@Aspect` wired."
+      ]
+    }
+  }
+}
