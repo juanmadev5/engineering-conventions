@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose, diff, sync, and verify dev-context-system rules in a target project.
+"""Compose, diff, sync, and verify engineering-conventions rules in a target project.
 
 Standard library only (Python 3.9+). Works identically with any AI coding agent or CLI.
 """
@@ -20,7 +20,7 @@ SKILL_DIR = SCRIPT_DIR.parent
 RESOURCES_DIR = SKILL_DIR / "resources"
 REPO_ROOT = SKILL_DIR.parent.parent.parent
 MANIFEST_PATH = RESOURCES_DIR / "stacks.json"
-ORIGIN_REL = Path("docs/conventions/base/.context-origin.json")
+ORIGIN_REL = Path("docs/conventions/base/.conventions-origin.json")
 BASE_REL = Path("docs/conventions/base")
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -194,7 +194,7 @@ def copy_base_files(target: Path, files: list[str], stacks: list[str], rest_api:
     for rel in files:
         src = REPO_ROOT / rel
         if not src.is_file():
-            sys.exit(f"Source file missing in dev-context-system: {rel}")
+            sys.exit(f"Source file missing in engineering-conventions: {rel}")
         dst = base_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
@@ -251,7 +251,7 @@ def cmd_compose(args: argparse.Namespace) -> None:
 def load_origin(target: Path) -> dict:
     origin_path = target / ORIGIN_REL
     if not origin_path.is_file():
-        sys.exit(f"No context origin file found at {origin_path}. Run 'compose' first.")
+        sys.exit(f"No conventions origin file found at {origin_path}. Run 'compose' first.")
     return json.loads(origin_path.read_text(encoding="utf-8"))
 
 
@@ -284,7 +284,7 @@ def cmd_diff(args: argparse.Namespace) -> None:
             print(f"  - {f}")
 
     if old_commit == head and not added and not removed:
-        print("\nUp to date with dev-context-system HEAD.")
+        print("\nUp to date with engineering-conventions HEAD.")
         return
 
     relevant = sorted(old_files | new_files)
@@ -436,7 +436,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Compose, diff, sync, and verify dev-context-system conventions in a project."
+        description="Compose, diff, sync, and verify engineering-conventions rules in a project."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

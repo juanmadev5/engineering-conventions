@@ -1,26 +1,26 @@
-# Dev Context System
+# Engineering Conventions
 
 A personal knowledge base of engineering decisions I've already made — architecture, naming, git hygiene, per-stack conventions — so AI coding agents write code the way I actually want it written instead of improvising a fresh, "reasonable" convention on every project.
 
 ## What this is
 
-This is **not** a software application — it's a repository of plain Markdown notes with no dependency manifest or build tooling, accompanied by one portable agent skill (`.agents/skills/dev-context/`) and a standard-library Python helper (`compose.py`) to copy selected notes into a project and keep them synced. "Working on it" means editing notes accurately and keeping them internally consistent.
+This is **not** a software application — it's a repository of plain Markdown notes with no dependency manifest or build tooling, accompanied by one portable agent skill (`.agents/skills/engineering-conventions/`) and a standard-library Python helper (`compose.py`) to copy selected notes into a project and keep them synced. "Working on it" means editing notes accurately and keeping them internally consistent.
 
 Every note reflects a decision I've actually made and stand behind — never a generic best-practices checklist copied from somewhere else. If a rule is missing, that's a question for me, not something for an agent to infer or fill in.
 
 ## How an agent should use this repository
 
-1. **Give the agent read access to this directory** (or activate the bundled [dev-context](.agents/skills/dev-context/SKILL.md) skill, which works with any agent supporting `SKILL.md` or able to run Python 3).
+1. **Give the agent read access to this directory** (or activate the bundled [engineering-conventions](.agents/skills/engineering-conventions/SKILL.md) skill, which works with any agent supporting `SKILL.md` or able to run Python 3).
 2. **During a new project's Spec-Driven Development phase**, confirm (or pick) the stack(s) with [tech-stack-map](00-global/tech-stack-map.md), and ask the developer the per-project questions each stack requires (UI languages, identity provider, REST API, git setup).
-3. **Compose the project's conventions verbatim — don't paraphrase the rules by hand.** Run [compose.py](.agents/skills/dev-context/scripts/compose.py):
+3. **Compose the project's conventions verbatim — don't paraphrase the rules by hand.** Run [compose.py](.agents/skills/engineering-conventions/scripts/compose.py):
 
 ```bash
-python3 .agents/skills/dev-context/scripts/compose.py compose \
+python3 .agents/skills/engineering-conventions/scripts/compose.py compose \
   --target /path/to/project \
   --stacks react,aspnet-core
 ```
 
-This copies **verbatim** only the layers that project uses (`00-global/`, applicable category notes, and the chosen stack folders) into `docs/conventions/base/` with relative links preserved and origin commit tracked in `.context-origin.json`, and generates three thin project files:
+This copies **verbatim** only the layers that project uses (`00-global/`, applicable category notes, and the chosen stack folders) into `docs/conventions/base/` with relative links preserved and origin commit tracked in `.conventions-origin.json`, and generates three thin project files:
 - `AGENTS.md` — concise always-on rules, commands that must pass, a **Before doing X, read Y** task trigger table, and a section for deliberate deviations.
 - `CONTRIBUTING.md` — points contributors to `AGENTS.md` and `docs/conventions/`.
 - `docs/conventions/project.md` — real paths, per-project answers, reference features to copy, and the **Day-1 mechanical enforcement checklist** (linters, analyzer flags, lockfiles, locale/error-code tests) to wire up during scaffolding.
@@ -57,7 +57,7 @@ This deliberately replaces an earlier version of this system that used Claude Co
 - `01-mobile/` — [flutter](01-mobile/flutter/flutter.md), [jetpack-compose](01-mobile/jetpack-compose/jetpack-compose.md).
 - `02-web/` — shared [architecture](02-web/architecture.md), [web-conventions](02-web/web-conventions.md), [tailwind-css](02-web/tailwind-css.md), [internationalization](02-web/internationalization.md), plus stacks: [angular](02-web/angular/angular.md), [vuejs](02-web/vuejs/vuejs.md), [react](02-web/react/react.md).
 - `03-backend/` — shared [architecture](03-backend/architecture.md), [backend-conventions](03-backend/backend-conventions.md), [rest-api-design](03-backend/rest-api-design.md), plus stacks: [aspnet-core](03-backend/aspnet-core/aspnet-core.md), [spring-boot](03-backend/spring-boot/spring-boot.md).
-- `.agents/skills/dev-context/` — portable [SKILL.md](.agents/skills/dev-context/SKILL.md), manifest & templates (`resources/`), and zero-dependency [compose.py](.agents/skills/dev-context/scripts/compose.py) (`compose`, `diff`, `sync`, `verify`).
+- `.agents/skills/engineering-conventions/` — portable [SKILL.md](.agents/skills/engineering-conventions/SKILL.md), manifest & templates (`resources/`), and zero-dependency [compose.py](.agents/skills/engineering-conventions/scripts/compose.py) (`compose`, `diff`, `sync`, `verify`).
 
 Each stack folder bundles exactly five stack-specific notes: `<stack>.md`, `testing.md`, `error-handling.md`, `code-review.md`, and `sources.md`. They add only what's specific to that stack (framework choices, layout tree, language examples, tooling, doc-comment format, mocking mechanics, official docs index) and link *up* to the category/global notes.
 
@@ -65,7 +65,7 @@ Each stack folder bundles exactly five stack-specific notes: `<stack>.md`, `test
 
 - **Every note reflects a decision I've actually made** — a missing rule is a question for me, never something to infer.
 - **Frontmatter + cross-links**: each note opens with `--- tags: [...] ---`. Related notes are referenced inline, where actually relevant, via plain relative Markdown links with a display alias — `[git-conventions](00-global/git-conventions.md)` — resolved relative to the file containing the link, so an agent reading raw Markdown can follow the reference with a direct file read, no search needed.
-- **New note, renamed file, or new stack** → update both this README's "Structure" section and [stacks.json](.agents/skills/dev-context/resources/stacks.json).
+- **New note, renamed file, or new stack** → update both this README's "Structure" section and [stacks.json](.agents/skills/engineering-conventions/resources/stacks.json).
 - **No empty scaffolding**: don't create a new folder or stub note "for later." A folder/note is added at the moment it has real content — the rule in [architecture-principles](00-global/architecture-principles.md), applied reflexively to itself.
 - **Single source of truth, no duplication.** A rule lives in exactly one layer (`00-global/`, the category shared notes, or the stack folder); if another note needs it, link to it instead of restating it. Global notes never name a stack and carry no language-specific code (except [tech-stack-map](00-global/tech-stack-map.md), whose purpose is picking a stack); category notes never name individual stacks; stack notes link *up* to category/global notes, never sideways to another stack.
 

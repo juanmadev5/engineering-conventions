@@ -1,15 +1,15 @@
 ---
-name: dev-context
+name: engineering-conventions
 description: >-
-  Bootstrap, sync, and verify project engineering conventions from dev-context-system.
+  Bootstrap, sync, and verify project engineering conventions from engineering-conventions.
   Use when initializing a new project's AGENTS.md, CONTRIBUTING.md, and docs/conventions/,
-  when syncing an existing project with upstream rule updates from dev-context-system,
+  when syncing an existing project with upstream rule updates from engineering-conventions,
   or when auditing a project's conventions and day-1 mechanical checks.
 ---
 
-# Dev Context Skill
+# Engineering Conventions Skill
 
-Automates copying verbatim rules from `dev-context-system` into a target project and generating a thin, task-routed project overlay — avoiding paraphrasing drift and keeping every consuming project self-contained.
+Automates copying verbatim rules from `engineering-conventions` into a target project and generating a thin, task-routed project overlay — avoiding paraphrasing drift and keeping every consuming project self-contained.
 
 All file lists, task triggers, and day-1 mechanical checks live in [stacks.json](./resources/stacks.json) and are executed by [compose.py](./scripts/compose.py) (Python 3 standard library only, zero external dependencies).
 
@@ -23,7 +23,7 @@ All file lists, task triggers, and day-1 mechanical checks live in [stacks.json]
 3. **Run `compose.py compose`** pointing at the target project root:
 
 ```bash
-python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py compose \
+python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py compose \
   --target <project-root> \
   --stacks <comma-separated-stacks> \
   [--no-rest-api]
@@ -31,7 +31,7 @@ python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py compo
 
 This creates:
 - `docs/conventions/base/` — verbatim copies of only the selected layers (`00-global/`, applicable category notes, and selected stack folders) with relative links preserved intact.
-- `docs/conventions/base/.context-origin.json` — origin commit SHA, selected stacks, and exact copied file list.
+- `docs/conventions/base/.conventions-origin.json` — origin commit SHA, selected stacks, and exact copied file list with SHA-256 hashes.
 - `AGENTS.md` — concise entry point with always-on rules, commands that must pass, and a **Before doing X, read Y** trigger table scoped strictly to the project's stacks.
 - `CONTRIBUTING.md` — points new contributors at `AGENTS.md` and `docs/conventions/`.
 - `docs/conventions/project.md` — project overlay with per-project answers, real paths, reference features, and the **Day-1 mechanical enforcement checklist**.
@@ -45,25 +45,25 @@ This creates:
 6. **Verify** the generated conventions:
 
 ```bash
-python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py verify \
+python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py verify \
   --target <project-root>
 ```
 
-Confirm exit code `0` (all relative links stay inside the project, `base/` matches its origin SHA, and no `<TODO: ...>` remains). Once the first canonical feature is built, link it under `## Reference features` in `docs/conventions/project.md`.
+Confirm exit code `0` (all relative links stay inside the project, `base/` matches its origin SHA-256 hashes, and no `<TODO: ...>` remains). Once the first canonical feature is built, link it under `## Reference features` in `docs/conventions/project.md`.
 
 ## Workflow 2: Sync an existing project with upstream updates
 
 1. **Inspect what changed** for this project's exact stacks since its origin commit:
 
 ```bash
-python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py diff \
+python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py diff \
   --target <project-root> --patch
 ```
 
 2. **Apply the update** to `docs/conventions/base/` (preserves `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/project.md`):
 
 ```bash
-python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py sync \
+python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py sync \
   --target <project-root>
 ```
 
@@ -71,14 +71,14 @@ python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py sync 
 4. **Verify**:
 
 ```bash
-python3 <dev-context-system>/.agents/skills/dev-context/scripts/compose.py verify \
+python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py verify \
   --target <project-root>
 ```
 
 ## Workflow 3: Audit / verify a project's conventions
 
 Run `compose.py verify --target <project-root>` to confirm:
-- No relative link escapes the project or points back to `dev-context-system`.
+- No relative link escapes the project or points back to `engineering-conventions`.
 - No broken file links or heading anchors exist across `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/`.
 - No files inside `docs/conventions/base/` were edited directly (deviations belong in `AGENTS.md`).
 - No unresolved `<TODO: ...>` placeholders remain.

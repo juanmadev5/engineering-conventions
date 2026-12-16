@@ -13,7 +13,7 @@ Project conventions and working rules for AI coding agents and developers. Read 
 - **Ask before assuming** domain/business decisions not documented here or in [project.md](docs/conventions/project.md).
 - **Never commit proactively** — only commit when explicitly asked, and never add `Co-Authored-By` or AI-attribution trailers.
 - **Never commit `.env` or secret config overrides** — keep `.gitignore` proactively up to date.
-- **Never edit files under `docs/conventions/base/`** directly — those are verbatim rules synced from the context library; record any deliberate project exception under [Deliberate deviations](#deliberate-deviations) below.
+- **Never edit files under `docs/conventions/base/`** directly — those are verbatim rules synced from `engineering-conventions`; record any deliberate project exception under [Deliberate deviations](#deliberate-deviations) below.
 - **No task is done** until static analysis, relevant tests, and a full diff self-review pass.
 
 ## Commands that must pass
