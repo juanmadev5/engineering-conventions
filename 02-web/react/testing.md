@@ -4,17 +4,17 @@ tags: [react, testing]
 
 # Testing — React
 
-Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) — read that first; this note only adds React's own libraries, naming format, and mocking mechanics and never contradicts it.
+Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) and [web-conventions](../web-conventions.md#testing).
 
 ## Stack
 
-- **Vitest** as the test runner, **React Testing Library** for component tests (queries by role/text, never by CSS class or internal state), **MSW** (Mock Service Worker) to mock HTTP calls at the network level instead of mocking `fetch`/`axios` directly. **Playwright** for e2e when a project needs it.
-
-- Tests live in a `__tests__/` folder next to the code they cover, never beside the source file.
+- **Vitest** as the test runner.
+- **React Testing Library** for component tests.
+- **MSW (Mock Service Worker)** to intercept HTTP calls at the network level instead of mocking `fetch`/`axios` directly.
 
 ## Structure — Given-When-Then
 
-- Nested with `describe`, the expectation in the innermost `it`:
+Nested with `describe`, expectation in the innermost `it`:
 
 ```typescript
 describe("given an order with no items", () => {
@@ -35,5 +35,5 @@ describe("given an order with no items", () => {
 
 ## Mocking
 
-- A custom hook's own dependencies (API client, other hooks it calls) are mocked via `vi.mock(...)`, and any HTTP call via MSW handlers.
-- A hook is tested with `renderHook`; form validation is asynchronous, so the test waits with `waitFor`.
+- **Hook unit tests** (`renderHook`): pass a fake/mock through the hook's injected API interface parameter (defaulting to the real implementation in production). Use `vi.mock(...)` only for internal modules/hooks not passed as parameters. Form validation is asynchronous — wait with `waitFor`.
+- **HTTP service & component integration tests**: use **MSW** handlers to mock network responses rather than stubbing `fetch`/`axios`.

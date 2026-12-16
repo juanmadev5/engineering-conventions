@@ -4,7 +4,7 @@ tags: [global, code-review]
 
 # Code Review
 
-Rules for reviewing code in any project — whether the reviewer is a human or an agent running a review (e.g. via a `/code-review`-style command). Each stack's `code-review.md` only adds what's specific to that stack (performance and security checks, anti-pattern code examples, tooling) and never contradicts this note.
+Rules for reviewing code in any project — human or agent. Category and stack `code-review.md` notes only add stack-specific checks (performance, stack-specific security, language anti-pattern examples) and never contradict this note.
 
 ## Review pass order
 
@@ -12,38 +12,37 @@ Review in this order — earlier passes catch the issues that matter most and ca
 
 1. **Correctness** — does it do what it claims to do? Edge cases, null/undefined handling, off-by-one errors, incorrect conditionals.
 2. **Security** — see [Security checklist](#security-checklist) below.
-3. **Architecture/consistency** — does it respect the layer/slice boundaries in the stack's `architecture-principles.md` and the conventions in the stack's own note?
-4. **Performance** — the stack's `code-review.md` lists what to look for.
+3. **Architecture/consistency** — does it respect [architecture-principles](architecture-principles.md) and the stack's layout/conventions?
+4. **Performance** — see the category/stack `code-review.md`.
 5. **Tests** — is coverage present where [engineering-principles](engineering-principles.md)'s testing criteria call for it?
 6. **Style** — lowest priority, never blocking on its own.
 
-## Severity classification
+## Severity & approval
 
-- **Blocking**: correctness bugs, security vulnerabilities, magic values (see [engineering-principles](engineering-principles.md)), duplicated logic, architecture-boundary violations, broken build/tests, missing error handling at a system boundary.
+- **Blocking**: correctness bugs, security vulnerabilities, magic values, duplicated logic, architecture-boundary violations, broken build/tests, missing error handling at a system boundary.
 - **Non-blocking (nit)**: naming preferences, micro-optimizations, suggested comments, pure style.
-- A PR with only non-blocking comments can be approved; any blocking item requires changes before merge.
+- Any blocking item open → **request changes**. Only non-blocking comments (or nothing outstanding) → **approve** (nits optional to address).
 
 ## Security checklist
 
-Before flagging or clearing a change on security grounds, check it against the current **[OWASP Top 10](https://owasp.org/Top10/2025/)** — fetch the page rather than relying on a remembered list, since the categories and examples get revised. Record the lookup in `docs/SOURCES.md` if it actually shaped a finding.
+Before flagging or clearing a change on security grounds, check it against the current **[OWASP Top 10](https://owasp.org/Top10/2025/)** — fetch the page rather than relying on a remembered list, since categories and examples get revised. Record the lookup in `docs/SOURCES.md` if it shaped a finding.
 
-At minimum, check for:
+At minimum, always check for:
 
-- Broken access control — missing or incorrect authorization checks per endpoint/route/resource (authentication alone isn't enough).
-- Sensitive data exposure — secrets, tokens, or credentials hardcoded or logged.
-- Missing input validation at system boundaries (see [engineering-principles](engineering-principles.md)'s error-handling section).
+- **Broken access control** — missing or incorrect authorization checks per endpoint/route/resource (authentication alone isn't enough).
+- **Sensitive data exposure** — secrets, tokens, or credentials hardcoded, logged, or stored insecurely.
+- **Missing input validation** at system boundaries (see [engineering-principles](engineering-principles.md)).
 
-The stack's `code-review.md` adds the checks specific to it (injection, XSS, insecure storage, CORS, etc.).
+Category and stack `code-review.md` notes add only the checks specific to them (injection, XSS, insecure storage, CORS, etc.).
 
 ## Anti-patterns to always flag
 
-- God classes/functions/components doing more than one thing (violates Single Responsibility, see [engineering-principles](engineering-principles.md)).
-- Domain/business/persistence objects leaking into the presentation or API layer, or any other architecture-boundary violation in the stack's `architecture-principles.md`. The stack's `code-review.md` shows the bad/good example.
-- Premature abstraction — extra internal splitting or indirection introduced with no real boundary or reason to change. This does **not** include interfaces/abstractions on injected dependencies — those are mandatory from the first implementation; never flag a DI interface as premature just because there's only one concrete implementation today.
-- Non-descriptive callback/lambda parameter names ([engineering-principles](engineering-principles.md)'s naming rules).
-- Enums persisted or transmitted by ordinal/index/numeric value instead of name ([engineering-principles](engineering-principles.md)). The stack's `code-review.md` shows the bad/good example.
-- A ternary with compound/boolean logic in the condition, a non-literal result, or nesting — should be an if/else instead ([engineering-principles](engineering-principles.md)'s Conditional expressions rule).
-- A comment pointing at a README, spec, ADR, or ticket/issue ID instead of standing on its own ([engineering-principles](engineering-principles.md)'s Comments rule).
+Flag violations of [engineering-principles](engineering-principles.md) and [architecture-principles](architecture-principles.md), especially:
+
+- God classes/functions/components doing more than one thing (Single Responsibility violation).
+- Domain/persistence/API objects leaking across layer boundaries (see the stack's `code-review.md` for examples).
+- Premature abstraction — extra internal splitting or indirection with no real boundary or reason to change. **Never** flag a mandatory DI interface as premature just because there's only one concrete implementation today (see [architecture-principles](architecture-principles.md)).
+- Non-descriptive callback/lambda parameter names, enums persisted/transmitted by ordinal, complex/nested ternaries, non-English route paths, or comments pointing at docs/tickets/ADRs (all defined in [engineering-principles](engineering-principles.md)).
 
 ## Comment format
 
@@ -53,10 +52,4 @@ The stack's `code-review.md` adds the checks specific to it (injection, XSS, ins
 ## Self-review before opening a PR
 
 - Read your own full diff before requesting review — don't rely on CI alone to catch what a human eye would.
-- Confirm the stack's static analysis and the test suite pass locally (commands in the `## Static analysis` section of the stack's own note; see [git-conventions](git-conventions.md)).
-
-## Approve / request changes
-
-- Any blocking item open → request changes.
-- Only non-blocking comments left → approve, comments optional to address.
-- Nothing outstanding → approve.
+- Confirm the stack's static analysis and test suite pass locally (see [engineering-principles](engineering-principles.md)'s Definition of Done).

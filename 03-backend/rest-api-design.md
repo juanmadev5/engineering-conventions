@@ -4,7 +4,7 @@ tags: [backend, api, rest]
 
 # REST API Design
 
-Used on every backend project that exposes a REST API — [aspnet-core](aspnet-core/aspnet-core.md), [spring-boot](spring-boot/spring-boot.md) — see [tech-stack-map](../00-global/tech-stack-map.md). Not a stack of its own: a project copies this note directly, alongside whichever backend stack's own folder it uses.
+Used on every backend project that exposes a REST API — see [tech-stack-map](../00-global/tech-stack-map.md). Read alongside the backend category notes and the chosen backend stack's folder.
 
 ## Resources, not actions
 
@@ -55,7 +55,7 @@ Used on every backend project that exposes a REST API — [aspnet-core](aspnet-c
 }
 ```
 
-- Same principle as the error-handling rule in [engineering-principles](../00-global/engineering-principles.md), applied to the wire format: a predictable shape lets a client branch on `code` instead of parsing `detail`.
+- Same principle as [error-handling-principles](../00-global/error-handling-principles.md), applied to the wire format: a predictable shape lets a client branch on `code` instead of parsing `detail`.
 - `detail` and `fieldErrors` are written for developers and logs, in English. A client shows the user its own translation of `code` and `fieldErrorCodes`, never that text — so no error, general or per field, goes out without a code. When the clients live in the same repository, a test fails if one of them lacks the translation of any code.
 
 ## Query parameters, not path segments, for anything optional

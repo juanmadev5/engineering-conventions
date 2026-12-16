@@ -4,17 +4,17 @@ tags: [angular, testing]
 
 # Testing — Angular
 
-Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) — read that first; this note only adds Angular's own libraries, naming format, and mocking mechanics and never contradicts it.
+Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) and [web-conventions](../web-conventions.md#testing).
 
 ## Stack
 
-- **Jest** as the test runner (not the CLI's Jasmine/Karma default), **Angular Testing Library** for component tests (queries by role/text, never by CSS class or internal state), **`HttpTestingController`** (Angular's own, built-in) to mock HTTP calls instead of mocking `HttpClient` directly. **Playwright** for e2e when a project needs it.
-
-- Tests live in a `__tests__/` folder next to the code they cover, never beside the source file.
+- **Jest** as the test runner (not the CLI's Jasmine/Karma default).
+- **Angular Testing Library** for component tests.
+- **`HttpTestingController`** (Angular's built-in) to mock HTTP calls instead of mocking `HttpClient` directly.
 
 ## Structure — Given-When-Then
 
-- Nested with `describe`, the expectation in the innermost `it`:
+Nested with `describe`, expectation in the innermost `it`:
 
 ```typescript
 describe("given an order with no items", () => {
@@ -35,4 +35,4 @@ describe("given an order with no items", () => {
 
 ## Mocking
 
-- Override providers in `TestBed.configureTestingModule` for any injected service, and use `HttpTestingController` to intercept/assert on HTTP calls rather than letting a real `HttpClient` call reach the network.
+- Override providers in `TestBed.configureTestingModule` for injected services/API abstract classes, and use `HttpTestingController` to intercept and assert on HTTP calls.

@@ -4,42 +4,29 @@ tags: [aspnet-core, code-review]
 
 # Code Review — ASP.NET Core
 
-Stack-specific additions to [code-review](../../00-global/code-review.md) — read that first; this note only adds what's specific to ASP.NET Core and never contradicts it. The stack's static-analysis commands are in [aspnet-core.md](aspnet-core.md)'s `## Static analysis` section.
-
-## Performance
-
-- N+1 queries, unnecessary loops/allocations, unpaginated large payloads.
-
-## Security
-
-On top of the minimum in [code-review](../../00-global/code-review.md)'s security checklist, check for:
-
-- Injection (SQL, NoSQL, command, LDAP) — unparameterized queries, string-concatenated commands.
-- Broken access control — missing or incorrect authorization checks per endpoint/resource (authentication alone isn't enough).
-- Sensitive data exposure — secrets, tokens, or credentials hardcoded or logged.
-- CSRF/CORS misconfiguration, where applicable.
+Stack-specific additions to [code-review](../../00-global/code-review.md) and [backend-conventions](../backend-conventions.md#code-review--backend).
 
 ## Anti-patterns
 
-- Check that each operation binds and returns DTOs for its HTTP bodies. Flag persistence entities exposed by a controller:
+- EF Core persistence entities returned straight from a controller instead of a response DTO:
 
 ```csharp
-  // Bad — EF Core entity returned straight from the API
-  [HttpGet("{id}")]
-  public async Task<Customer> Get(Guid id) => await _dbContext.Customers.FindAsync(id);
+// Bad
+[HttpGet("{id}")]
+public async Task<Customer> Get(Guid id) => await _dbContext.Customers.FindAsync(id);
 
-  // Good — the operation returns a DTO shaped for the API contract, decoupled from the persistence model
-  [HttpGet("{id:guid}")]
-  public Task<CustomerResponse> Get(Guid id) => _getCustomer.GetAsync(id);
+// Good
+[HttpGet("{id:guid}")]
+public Task<CustomerResponse> Get(Guid id) => _getCustomer.GetAsync(id);
 ```
 
-- Enums persisted or transmitted by ordinal/index/numeric value instead of name:
+- Enums persisted or transmitted by integer/ordinal instead of `UPPER_SNAKE_CASE` string names:
 
 ```csharp
-  // Bad — reordering or inserting a member silently changes stored meaning
-  public enum OrderStatus { Pending, Paid, Shipped }
-  context.SaveJson(new { status = (int)order.Status });
+// Bad
+public enum OrderStatus { Pending, Paid, Shipped }
+context.SaveJson(new { status = (int)order.Status });
 
-  // Good — stable regardless of member order
-  context.SaveJson(new { status = order.Status.ToString() });
+// Good — serialized with JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)
+context.SaveJson(new { status = order.Status });
 ```

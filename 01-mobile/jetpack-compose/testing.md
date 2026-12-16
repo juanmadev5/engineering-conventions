@@ -4,16 +4,16 @@ tags: [jetpack-compose, testing]
 
 # Testing — Jetpack Compose
 
-Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) — read that first; this note only adds Jetpack Compose's own libraries, naming format, and mocking mechanics and never contradicts it.
+Stack-specific additions to [testing-principles](../../00-global/testing-principles.md).
 
 ## Stack
 
 - **JUnit** for logic/ViewModel tests, **Compose UI Testing** (`createComposeRule`) for Composables, **Turbine** for asserting on `Flow`/`StateFlow` emissions instead of manual `collect` boilerplate.
-- **MockK** for mocking — the Kotlin-idiomatic choice over Mockito (handles `final` classes and Kotlin-specific constructs like `object`/coroutines cleanly, without the extra `mockito-inline`/`kotlin-mockito` workarounds Mockito needs).
+- **MockK** for mocking — Kotlin-idiomatic choice over Mockito (handles `final` classes, `object`s, and coroutines cleanly without extra workarounds).
 
 ## Structure — Given-When-Then
 
-- Test method names read as `` given<Context>_when<Action>_then<Outcome>() `` using backtick-quoted names for readability, split into three comment blocks in the same order:
+- Backtick-quoted test names reading as `` `given <context>, when <action>, then <outcome>`() ``, with the three comment blocks inside:
 
 ```kotlin
 @Test

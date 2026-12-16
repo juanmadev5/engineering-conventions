@@ -4,17 +4,17 @@ tags: [vuejs, testing]
 
 # Testing — Vue.js
 
-Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) — read that first; this note only adds Vue.js's own libraries, naming format, and mocking mechanics and never contradicts it.
+Stack-specific additions to [testing-principles](../../00-global/testing-principles.md) and [web-conventions](../web-conventions.md#testing).
 
 ## Stack
 
-- **Vitest** as the test runner, **Vue Test Utils** for component tests (queries by role/text via `@testing-library/vue` where it fits better than raw `mount`, never by CSS class or internal state), **MSW** (Mock Service Worker) to mock HTTP calls at the network level instead of mocking a composable's `fetch`/`axios` call directly. **Playwright** for e2e when a project needs it.
-
-- Tests live in a `__tests__/` folder next to the code they cover, never beside the source file.
+- **Vitest** as the test runner.
+- **Vue Test Utils** for component tests (or `@testing-library/vue` where role/text queries fit better than raw `mount`).
+- **MSW (Mock Service Worker)** to intercept HTTP calls at the network level instead of mocking `fetch`/`axios` directly.
 
 ## Structure — Given-When-Then
 
-- Nested with `describe`, the expectation in the innermost `it`:
+Nested with `describe`, expectation in the innermost `it`:
 
 ```typescript
 describe("given an order with no items", () => {
@@ -35,5 +35,6 @@ describe("given an order with no items", () => {
 
 ## Mocking
 
-- A composable's own dependencies (API client, other composables it calls) are mocked via `vi.mock(...)`, and any HTTP call via MSW handlers.
-- A composable that holds a form runs inside a mounted component, and the test waits for validation through one shared helper (`settleForm`): VeeValidate debounces validation, so flushing promises alone isn't enough.
+- **Composable unit tests**: pass a fake/mock through the composable's injected API interface parameter (defaulting to the real implementation in production). Use `vi.mock(...)` only for internal modules/composables not passed as parameters.
+- **HTTP service & component integration tests**: use **MSW** handlers to mock network responses rather than stubbing `fetch`/`axios`.
+- A composable holding a form runs inside a mounted component and waits for validation through one shared helper (`settleForm`), because VeeValidate debounces validation so flushing promises alone isn't enough.

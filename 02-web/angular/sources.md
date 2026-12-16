@@ -4,61 +4,41 @@ tags: [angular, documentation, sources]
 
 # Sources — Angular
 
-Curated index of this stack's own official documentation — the vetted entry points to consult first, instead of rediscovering them from scratch on every project. Every link below points to the vendor/maintainer's own official docs. What counts as a source, and how to add one that isn't listed here: [sources-policy](../../00-global/sources-policy.md).
+Curated official docs for Angular. Rules for sources: [sources-policy](../../00-global/sources-policy.md). Shared web sources (TypeScript, loglevel, Playwright, ESLint): [web-conventions](../web-conventions.md#shared-official-sources).
 
 ## Official domains
 
-- For this stack, official means: `angular.dev` (Angular itself), `rxjs.dev`, `typescriptlang.org`, and each library's own docs domain listed below.
+- `angular.dev`, `rxjs.dev`, `typescriptlang.org`, and each library's own docs domain listed below.
 
 ## Angular
 
-- Official docs entry point / overview: <https://angular.dev/overview>
+- Overview: <https://angular.dev/overview>
 - Signals guide: <https://angular.dev/guide/signals>
-- Standalone components (anatomy, the `imports` array): <https://angular.dev/guide/components>
-- Reactive Forms guide: <https://angular.dev/guide/forms/reactive-forms>
-- Dependency injection guide: <https://angular.dev/guide/di>
-- `takeUntilDestroyed` (RxJS interop) guide: <https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed>
+- Standalone components: <https://angular.dev/guide/components>
+- Reactive Forms: <https://angular.dev/guide/forms/reactive-forms>
+- Dependency injection: <https://angular.dev/guide/di>
+- `takeUntilDestroyed` (RxJS interop): <https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed>
+- Testing HTTP requests (`HttpTestingController`): <https://angular.dev/guide/http/testing>
 
 ## RxJS
 
-- Introduction / overview: <https://rxjs.dev/guide/overview>
+- Overview: <https://rxjs.dev/guide/overview>
 - Observable guide: <https://rxjs.dev/guide/observable>
-
-## TypeScript
-
-- The TypeScript Handbook: <https://www.typescriptlang.org/docs/handbook/intro.html>
 
 ## Jest
 
-- Getting started guide: <https://jestjs.io/docs/getting-started>
+- Getting started: <https://jestjs.io/docs/getting-started>
 
 ## Angular Testing Library
 
-- Official README (testing-library/angular-testing-library): <https://github.com/testing-library/angular-testing-library>
-
-## HttpClientTestingModule
-
-- Testing HTTP requests guide (`HttpTestingController`): <https://angular.dev/guide/http/testing>
-
-## loglevel
-
-- Official README (pimterry/loglevel): <https://github.com/pimterry/loglevel>
-
-## Playwright
-
-- Documentation homepage: <https://playwright.dev/>
-- Installation / getting started: <https://playwright.dev/docs/intro>
+- Official README: <https://github.com/testing-library/angular-testing-library>
 
 ## Transloco
 
-- Official documentation site: <https://jsverse.gitbook.io/transloco>
-- Quickstart / installation guide: <https://jsverse.gitbook.io/transloco/getting-started/installation>
-
-## ESLint
-
-- Getting Started guide: <https://eslint.org/docs/latest/use/getting-started>
+- Docs: <https://jsverse.gitbook.io/transloco>
+- Installation: <https://jsverse.gitbook.io/transloco/getting-started/installation>
 
 ## angular-eslint
 
-- Official repository and setup instructions: <https://github.com/angular-eslint/angular-eslint>
-- Flat config configuration guide: <https://github.com/angular-eslint/angular-eslint/blob/main/docs/CONFIGURING_ESLINT.md>
+- Repository & setup: <https://github.com/angular-eslint/angular-eslint>
+- Flat config guide: <https://github.com/angular-eslint/angular-eslint/blob/main/docs/CONFIGURING_ESLINT.md>

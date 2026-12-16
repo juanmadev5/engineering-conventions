@@ -4,7 +4,7 @@ tags: [global, error-handling, logging]
 
 # Error Handling & Logging Principles
 
-The policy that's the same for every stack. *Where* boundary validation happens is in [engineering-principles](engineering-principles.md)'s `## Error handling` section; this note covers what errors and logs must look like once they exist. Each stack's `error-handling.md` only adds its own mechanism (handler, logging library, where the correlation ID is wired) and never contradicts this note.
+The policy that's the same for every stack. *Where* boundary validation happens is in [engineering-principles](engineering-principles.md)'s `## Error handling`; this note covers what errors and logs must look like once they exist. Category and stack `error-handling.md` notes add the concrete mechanisms and never contradict this note.
 
 ## Exception handling
 
@@ -16,7 +16,7 @@ The policy that's the same for every stack. *Where* boundary validation happens 
 
 ## Logging
 
-- Every service/app can answer "what happened to this request" without attaching a debugger — leveled, structured logging through the stack's logging library, never bare `print`/`console.log` scattered through the code.
+- Every service/app can answer "what happened to this request" without attaching a debugger — leveled, structured logging through the stack's logging library, never bare stdout/console print statements scattered through the code.
 - Levels: `error` for failures that need attention (unhandled exceptions, failed external calls), `warn` for recoverable/unexpected situations (a retried request, falling back to a default), `info` for business-relevant events (order created, user logged in), `debug` for development-only detail. Never let `debug`/`info` volume drown out `error`/`warn` in production.
 - Structured logging always: named fields (message templates, MDC, parameterized messages), never string-interpolated messages — fields need to stay queryable in the log sink, not buried in a formatted string.
 - The minimum level is configured per environment; on client apps, `debug`/`info` output is stripped or no-op'd in release/production builds and never shipped to a real user's device.

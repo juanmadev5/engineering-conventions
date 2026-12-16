@@ -4,79 +4,127 @@ tags: [mobile, android, jetpack-compose, kotlin]
 
 # Android Jetpack Compose
 
-Android-native UI toolkit — see [tech-stack-map](../../00-global/tech-stack-map.md) for when this is the right choice over the cross-platform default.
+Android-native UI toolkit — see [tech-stack-map](../../00-global/tech-stack-map.md) for when this is chosen over cross-platform mobile. Builds on `00-global/`.
 
-## Architecture pattern: MVVM
+## Architecture: UI / Domain / Data (MVVM)
 
-The UI layer always follows **MVVM**, regardless of project size — see [architecture-principles](architecture-principles.md) for the full UI/Domain/Data layering, UDF, and SSOT this sits inside:
+Default architecture for every Jetpack Compose project, per [Android's official app architecture guide](https://developer.android.com/topic/architecture). Dependencies always point downward ([architecture-principles](../../00-global/architecture-principles.md)):
 
-- **View** — the Composable. Pure function of state, no business logic, no direct data access. Renders UI state and forwards user events upward.
-- **ViewModel** — one per screen (or per cohesive feature). Owns the UI state, exposes it as a single immutable `StateFlow`/`State` (never multiple loosely-related mutable fields), and handles the events the View forwards to it.
-- **Model** — the domain/data layers below: use cases, repositories, data sources. The ViewModel talks to these, never the View directly.
+```text
+UI (Composable + ViewModel) → Domain (UseCase, optional) → Data (Repository + DataSource)
+```
 
-This is not optional per-project — it's the default for every Compose project.
+- **UI layer** — Composable + `ViewModel`. Composables are pure functions of state: no business logic, no direct data access; render UI state and forward user events upward. One `ViewModel` per screen (or cohesive feature) owns UI state as a single immutable `StateFlow`/`State` (never multiple loosely-related mutable fields) and must be unit-testable without Compose.
+- **Domain layer** *(optional)* — `UseCase`/Interactor classes. Add one only when logic is genuinely complex, reused across multiple ViewModels, or combines multiple repositories; otherwise a ViewModel calls a Repository directly.
+- **Data layer** — `Repository` + `DataSource`. A Repository is the single source of truth for one data type (centralizes mutations, resolves conflicts, abstracts sources). A DataSource wraps exactly one external source (Retrofit endpoint, Room DAO, DataStore) with no business logic. UI and Domain depend on Repositories' interfaces only, never on a DataSource or Android/Compose framework classes.
+- **Unidirectional Data Flow (UDF)**: state flows down (`Repository → ViewModel → Composable`), events flow up (`Composable → ViewModel → Repository`).
+- **Single Source of Truth (SSOT)**: every data type has exactly one owner allowed to mutate it — a Repository (or its database for offline-first data) for app data, a ViewModel for pure UI state.
+
+```kotlin
+// Data layer — DataSource: wraps one external source, no business logic
+class UserRemoteDataSource(private val api: UserApi) {
+    suspend fun fetchUser(id: String): UserDto = api.getUser(id)
+}
+
+// Data layer — Repository: single source of truth, exposed as an interface
+interface UserRepository {
+    val currentUser: Flow<User?>
+    suspend fun refresh(id: String)
+}
+
+class UserRepositoryImpl(
+    private val remote: UserRemoteDataSource,
+) : UserRepository {
+    private val _currentUser = MutableStateFlow<User?>(null)
+    override val currentUser: Flow<User?> = _currentUser.asStateFlow()
+
+    override suspend fun refresh(id: String) {
+        val dto = remote.fetchUser(id)
+        _currentUser.value = User(name = dto.name, email = dto.email)
+    }
+}
+
+// UI layer — ViewModel: transforms repository data into UI state
+class UserProfileViewModel(
+    private val repository: UserRepository,
+) : ViewModel() {
+    val uiState: StateFlow<User?> = repository.currentUser
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun onRefresh(id: String) = viewModelScope.launch { repository.refresh(id) }
+}
+```
 
 ## Project structure
 
-Follow [architecture-principles](architecture-principles.md)'s UI/Domain/Data layering, packaged per feature. A typical layout:
+Packaged per feature. Only create folders (including a feature's `domain/`) once they have a file:
 
-``` text
+```text
 app/
   core/                 # shared utilities, DI modules, constants, error types
   feature/<feature>/
     domain/             # use cases, repository interfaces, models — pure Kotlin
-    data/                # repository implementations, DTOs, remote/local data sources
-    presentation/        # Composables (View), ViewModels, UI state — MVVM as above
+    data/               # repository implementations, DTOs, remote/local data sources
+    presentation/       # Composables (View), ViewModels, UI state
 ```
 
-- Composables are pure functions of state where possible: state flows down, events flow up to the ViewModel — the UDF cycle from [architecture-principles](architecture-principles.md).
+## Conventions & coding standards
 
-## Conventions
+- **Naming**: files/classes `PascalCase.kt`, functions/properties `camelCase`, Composable functions `PascalCase`.
+- **Constants**: `companion object` `const val` (except UI strings and dimensions — see below).
+- **Callback/lambda parameters** (`.map`/`.filter`/`.fold` chains): `it` counts as a generic placeholder when it obscures meaning — name it explicitly:
 
-- File/class names: `PascalCase.kt`. Functions/properties: `camelCase`. Composable functions: `PascalCase` (they're treated as UI declarations, not regular functions).
-- Constants: `companion object` `const val`, never inline literals — see [engineering-principles](../../00-global/engineering-principles.md).
-- Enums: Kotlin `enum class` for closed sets; when serializing use the enum's `.name`, never `.ordinal` — see [engineering-principles](../../00-global/engineering-principles.md).
-- Avoid business logic inside Composables — keep them declarative; logic lives in the ViewModel/domain layer.
+```kotlin
+// Bad
+val errorsByField = validationErrors
+    .fold(mutableMapOf<String, MutableList<String>>()) { acc, e ->
+        acc.getOrPut(e.field) { mutableListOf() }.add(e.message)
+        acc
+    }
+
+// Good
+val errorsByField = validationErrors
+    .fold(mutableMapOf<String, MutableList<String>>()) { accumulated, validationError ->
+        accumulated.getOrPut(validationError.field) { mutableListOf() }.add(validationError.message)
+        accumulated
+    }
+```
+
+- **Enums**: Kotlin `enum class` for closed sets; serialize with `.name` (never `.ordinal`).
+- **Doc-comments**: KDoc `/** */` when [engineering-principles](../../00-global/engineering-principles.md)'s Comments rule qualifies (e.g. multi-step `.map().fold()` pipelines, complex generics, Strategy/Visitor implementations).
 
 ## Styling
 
-- No Tailwind here (native Android, not web). Use Material 3 theming (`MaterialTheme`, design tokens as constants) instead of hardcoded colors in Composables.
+- Material 3 theming (`MaterialTheme`, design tokens as constants) — never hardcoded colors in Composables.
 
 ## No hardcoded strings or dimensions
 
-Strict rule, no exceptions: a Composable never contains a literal UI string or a literal dimension value.
+Strict rule, no exceptions — stricter than Kotlin `const val` for these two categories:
 
-- **All user-facing strings** go in `res/values/strings.xml`, referenced via `stringResource(R.string.xxx)` — never a string literal inside a Composable's `Text()`, `contentDescription`, etc. Since strings already live in `strings.xml`, adding i18n later (`values-es/strings.xml`, etc.) is just adding resource files, not a rewrite — so still confirm with the user upfront whether multi-language support is needed, since that affects how `strings.xml` is organized (keys, pluralization via `plurals`, etc.) from the start.
-- **All dimensions** (padding, spacing, sizes, corner radii, elevations) go in `res/values/dimens.xml`, referenced via `dimensionResource(R.dimen.xxx)` — never a literal `.dp`/`.sp` value inline in a Composable.
-- This is a stricter, Android-native alternative to "constants in code" for these two categories specifically — it's not optional even though [engineering-principles](../../00-global/engineering-principles.md)'s general no-magic-values rule would technically be satisfied by a Kotlin `const val` instead. Use the XML resources.
+- **All user-facing strings** go in `res/values/strings.xml`, referenced via `stringResource(R.string.xxx)` — never a string literal inside `Text()`, `contentDescription`, etc. Still confirm upfront with the developer whether multi-language support is needed, since that affects key organization and `plurals` from the start.
+- **All dimensions** (padding, spacing, sizes, corner radii, elevations) go in `res/values/dimens.xml`, referenced via `dimensionResource(R.dimen.xxx)` — never an inline `.dp`/`.sp` literal in a Composable.
 
 ## Dependency injection
 
-- **Hilt** for all DI (modules scoped per feature where it makes sense, app-level singletons in a `core`/`di` module).
+- **Hilt** for all DI (per-feature modules where it makes sense, app-level singletons in `core/di`).
 
 ## Navigation
 
-- **Navigation 3** (Jetpack's Compose-first navigation library, successor to Navigation Compose) for all routing — the app owns the back stack directly as a mutable list of routes, instead of the graph-based model Navigation Compose used.
+- **Navigation 3** (Compose-first navigation, successor to Navigation Compose) — the app owns the back stack directly as a mutable list of routes.
 
 ## Async / reactive
 
-- Kotlin **Coroutines + Flow** cover this on their own — `StateFlow` for UI state exposed from ViewModels, `Flow` for data streams from repositories. No RxJS/RxJava unless interoperating with legacy Rx-based code.
-
-## Testing
-
-See [testing.md](testing.md) for the testing stack, structure, and mocking conventions.
+- Kotlin **Coroutines + Flow** (`StateFlow` for ViewModel UI state, `Flow` for repository streams). No RxJava/RxJS unless interoperating with legacy Rx code.
 
 ## Responsiveness
 
-- Use Material 3's `WindowSizeClass` (adaptive layouts) and `BoxWithConstraints` to adapt layout across Android's phone/tablet/foldable range — never a fixed `dp` layout that assumes one screen size. See [responsive-design](../../00-global/responsive-design.md) for the full principle.
+Builds on [responsive-design](../../00-global/responsive-design.md):
 
-## Error handling & logging
-
-See [error-handling.md](error-handling.md) for exception mapping, the global error boundary, and structured logging.
+- Use Material 3's `WindowSizeClass` (adaptive layouts) and `BoxWithConstraints` across phone/tablet/foldable sizes — never a fixed `dp` layout assuming one screen size.
 
 ## Static analysis
 
-Mandatory before considering any task done — see [engineering-principles](../../00-global/engineering-principles.md).
+Mandatory before considering any task done ([engineering-principles](../../00-global/engineering-principles.md)):
 
-- `./gradlew lint` — Android Lint, catches Android-specific issues (resource misuse, manifest problems, performance/API-level warnings).
-- `./gradlew detekt` — Kotlin static analysis (complexity, style, common bug patterns), the de facto standard for Kotlin projects. Both must pass clean.
+- `./gradlew lint` — Android Lint (resource misuse, manifest issues, API-level/performance warnings).
+- `./gradlew detekt` — Kotlin static analysis (complexity, style, bug patterns). Both must pass clean.

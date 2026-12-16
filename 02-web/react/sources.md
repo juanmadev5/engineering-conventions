@@ -4,76 +4,59 @@ tags: [react, documentation, sources]
 
 # Sources — React
 
-Curated index of this stack's own official documentation — the vetted entry points to consult first, instead of rediscovering them from scratch on every project. Every link below points to the vendor/maintainer's own official docs. What counts as a source, and how to add one that isn't listed here: [sources-policy](../../00-global/sources-policy.md).
+Curated official docs for React. Rules for sources: [sources-policy](../../00-global/sources-policy.md). Shared web sources (TypeScript, loglevel, Playwright, ESLint): [web-conventions](../web-conventions.md#shared-official-sources).
 
 ## Official domains
 
-- For this stack, official means: `react.dev` (React itself), `vite.dev`, `typescriptlang.org`, and each library's own docs domain listed below.
+- `react.dev`, `vite.dev`, `typescriptlang.org`, and each library's own docs domain listed below.
 
 ## React
 
-- Official docs entry point (Learn / Quick Start): <https://react.dev/learn>
+- Learn / Quick Start: <https://react.dev/learn>
 - Built-in Hooks reference: <https://react.dev/reference/react/hooks>
 
 ## Vite
 
-- Getting Started guide (scaffolding, TypeScript templates): <https://vite.dev/guide/>
-
-## TypeScript
-
-- The TypeScript Handbook: <https://www.typescriptlang.org/docs/handbook/intro.html>
+- Getting Started: <https://vite.dev/guide/>
 
 ## Zustand
 
-- Official documentation site: <https://zustand.docs.pmnd.rs/>
-- Introduction / getting started: <https://zustand.docs.pmnd.rs/learn/getting-started/introduction>
+- Docs: <https://zustand.docs.pmnd.rs/>
+- Introduction: <https://zustand.docs.pmnd.rs/learn/getting-started/introduction>
 
 ## React Router
 
-- Official documentation homepage: <https://reactrouter.com/>
-- Routing configuration (Framework Mode): <https://reactrouter.com/start/framework/routing>
-- Data loading with loaders (for centralizing auth/permission guards): <https://reactrouter.com/start/framework/data-loading>
+- Homepage: <https://reactrouter.com/>
+- Routing configuration: <https://reactrouter.com/start/framework/routing>
+- Data loading with loaders: <https://reactrouter.com/start/framework/data-loading>
 
 ## React Hook Form
 
-- Get Started guide (installation, validation, TypeScript, schema validation): <https://react-hook-form.com/get-started>
+- Get Started: <https://react-hook-form.com/get-started>
 
 ## Zod
 
-- Documentation homepage: <https://zod.dev/>
-- API reference (schema definitions): <https://zod.dev/api>
+- Docs: <https://zod.dev/>
+- API reference: <https://zod.dev/api>
 
 ## Vitest
 
-- Documentation homepage: <https://vitest.dev/>
-- Getting Started guide: <https://vitest.dev/guide/>
+- Docs: <https://vitest.dev/>
+- Getting Started: <https://vitest.dev/guide/>
 
 ## React Testing Library
 
-- Introduction / docs: <https://testing-library.com/docs/react-testing-library/intro/>
+- Introduction: <https://testing-library.com/docs/react-testing-library/intro/>
 
 ## MSW (Mock Service Worker)
 
-- Official documentation home: <https://mswjs.io/>
-
-## loglevel
-
-- Official README (pimterry/loglevel): <https://github.com/pimterry/loglevel>
-
-## Playwright
-
-- Documentation homepage: <https://playwright.dev/>
-- Installation / getting started: <https://playwright.dev/docs/intro>
+- Docs: <https://mswjs.io/>
 
 ## react-i18next
 
-- Documentation homepage: <https://react.i18next.com/>
-- Quick Start guide: <https://react.i18next.com/guides/quick-start>
-
-## ESLint
-
-- Getting Started guide: <https://eslint.org/docs/latest/use/getting-started>
+- Docs: <https://react.i18next.com/>
+- Quick Start: <https://react.i18next.com/guides/quick-start>
 
 ## eslint-plugin-react-hooks
 
-- Official plugin source and README (in the React monorepo, maintained by the React core team): <https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-hooks>
+- Official plugin README: <https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-hooks>

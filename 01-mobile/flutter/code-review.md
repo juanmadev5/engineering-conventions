@@ -4,7 +4,7 @@ tags: [flutter, code-review]
 
 # Code Review — Flutter
 
-Stack-specific additions to [code-review](../../00-global/code-review.md) — read that first; this note only adds what's specific to Flutter and never contradicts it. The stack's static-analysis commands are in [flutter.md](flutter.md)'s `## Static analysis` section.
+Stack-specific additions to [code-review](../../00-global/code-review.md).
 
 ## Performance
 
@@ -12,44 +12,43 @@ Stack-specific additions to [code-review](../../00-global/code-review.md) — re
 
 ## Security
 
-On top of the minimum in [code-review](../../00-global/code-review.md)'s security checklist, check for:
+On top of [code-review](../../00-global/code-review.md)'s security checklist:
 
-- Broken access control — missing or incorrect authorization checks before a screen/action is reachable (authentication alone isn't enough).
-- Sensitive data exposure — secrets, tokens, or credentials hardcoded, logged, or stored in plain `SharedPreferences` instead of secure storage.
-- Insecure network calls — no certificate pinning/TLS validation bypass, no secrets embedded in request URLs.
+- Sensitive tokens/credentials stored in plain `SharedPreferences` instead of secure storage.
+- Insecure network calls — TLS/certificate validation bypass, secrets embedded in request URLs.
 
 ## Anti-patterns
 
-- Persistence/API objects leaking into the presentation or API layer:
+- Data-layer/API models leaking into the widget tree:
 
 ```dart
-  // Bad — a data-layer model returned straight to the widget tree
-  class CustomerScreen extends StatelessWidget {
-    Widget build(BuildContext context) {
-      final customer = customerDataSource.fetchCustomer(id); // raw DTO
-      return Text(customer.email);
-    }
+// Bad — raw data-layer model rendered straight in a widget
+class CustomerScreen extends StatelessWidget {
+  Widget build(BuildContext context) {
+    final customer = customerDataSource.fetchCustomer(id);
+    return Text(customer.email);
   }
+}
 
-  // Good — a view model shaped for the UI, decoupled from the data-layer model
-  class CustomerViewModel {
-    final String displayName;
-    final String maskedEmail;
-    CustomerViewModel({required this.displayName, required this.maskedEmail});
-  }
+// Good — UI-shaped model decoupled from data layer
+class CustomerViewModel {
+  final String displayName;
+  final String maskedEmail;
+  CustomerViewModel({required this.displayName, required this.maskedEmail});
+}
 ```
 
-- Enums persisted or transmitted by ordinal/index/numeric value instead of name:
+- Enums persisted/transmitted by `.index` instead of `.name`:
 
 ```dart
-  // Bad — reordering or inserting a member silently changes stored meaning
-  enum OrderStatus { pending, paid, shipped }
-  prefs.setInt('order_status', order.status.index);
+// Bad
+enum OrderStatus { pending, paid, shipped }
+prefs.setInt('order_status', order.status.index);
 
-  // Good — stable regardless of member order
-  prefs.setString('order_status', order.status.name);
+// Good
+prefs.setString('order_status', order.status.name);
 ```
 
 ## Comment format
 
-- Example of a comment that states the fix: "extract this into a named widget" beats "this build method is too big."
+- Example stating the fix: *"extract this into a named widget"* beats *"this build method is too big."*
