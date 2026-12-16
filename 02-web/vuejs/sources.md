@@ -34,7 +34,8 @@ Curated official docs for Vue.js. Rules for sources: [sources-policy](../../00-g
 ## VeeValidate
 
 - Docs: <https://vee-validate.logaretm.com/v4/>
-- Zod schema validation: <https://vee-validate.logaretm.com/v4/guide/composition-api/typed-schema/>
+- Composition API validation: <https://vee-validate.logaretm.com/v4/guide/composition-api/validation/>
+- `useForm` API: <https://vee-validate.logaretm.com/v4/api/use-form/>
 
 ## Zod
 

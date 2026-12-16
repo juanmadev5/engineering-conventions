@@ -63,8 +63,14 @@ const errorsByField = validationErrors.reduce((accumulated, validationError) => 
 
 Builds on [web-conventions](../web-conventions.md#forms):
 
-- **VeeValidate 4** + **Zod 3** schemas via `@vee-validate/zod` (Zod stays on 3.x while the stable VeeValidate adapter doesn't accept Zod 4).
+- **VeeValidate 4** + **Zod 4** (`>= 4.6.6`) schemas — do not use `@vee-validate/zod`.
 - Every form goes through one shared helper (`useZodForm` in `shared/forms/`). The schema sits in the feature's composable, never in the template.
+- Bridge VeeValidate 4 and Zod 4 with a project-owned adapter at `shared/forms/toTypedSchema.ts`, used only by `useZodForm` (remove it once a stable VeeValidate release accepts Zod 4 schemas directly):
+  - Returns a VeeValidate `TypedSchema` (`__type: 'VVTypedSchema'`, `parse`).
+  - Names nested fields as VeeValidate expects (e.g. `rows[0].name`).
+  - Groups all error messages for the same field path.
+  - Covered by unit tests verifying both nested path naming and grouped per-field messages.
+- Zod 4 API notes: `.email()` is no longer on `z.coerce.string()` (use `.check(z.email(message))`), and `required_error`/`invalid_type_error` were replaced by `error: (issue) => ...`.
 - Fields bind with `v-model` and `<form>` carries `novalidate`.
 
 ## Internationalization (i18n)

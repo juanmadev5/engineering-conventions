@@ -251,7 +251,7 @@
       ],
       "mechanicalChecks": [
         "`pnpm vue-tsc --noEmit` and `pnpm eslint .` (with `eslint-plugin-vue`) pass clean.",
-        "Vitest + Vue Test Utils + MSW, `vue-i18n`, `useZodForm` (VeeValidate 4 + Zod 3), central API client wrapper, and `app.config.errorHandler` wired."
+        "Vitest + Vue Test Utils + MSW, `vue-i18n`, `useZodForm` (VeeValidate 4 + Zod 4), central API client wrapper, and `app.config.errorHandler` wired."
       ]
     },
     "aspnet-core": {
