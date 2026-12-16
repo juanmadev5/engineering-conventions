@@ -68,11 +68,6 @@ Curated index of this stack's own official documentation — the vetted entry po
 
 - Official site and documentation home: <https://serilog.net/>
 
-## OpenTelemetry (.NET)
-
-- .NET language docs landing page: <https://opentelemetry.io/docs/languages/dotnet/>
-- Getting started guide: <https://opentelemetry.io/docs/languages/dotnet/getting-started/>
-
 ## Roslynator
 
 - Official repository and documentation: <https://github.com/dotnet/roslynator>

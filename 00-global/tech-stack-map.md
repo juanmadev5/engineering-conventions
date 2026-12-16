@@ -11,8 +11,8 @@ Decision map: given a project's shape, which technology to reach for. This is th
 | Project shape | Choice | Notes |
 | --- | --- | --- |
 | Mobile app | [flutter](../01-mobile/flutter/flutter.md) (cross-platform) or [jetpack-compose](../01-mobile/jetpack-compose/jetpack-compose.md) (Android-native) | Compose when the project is Android-only and needs deep platform integration; Flutter otherwise. |
-| Complex web app, heavy business logic | [angular](../02-web/angular/angular.md) | Structured, opinionated, scales with team size and complexity. Pairs with Clean Architecture — see that note's own `architecture-principles.md`. |
-| Medium/small web app, or a simple landing page | [vuejs](../02-web/vuejs/vuejs.md) or [react](../02-web/react/react.md) | Equivalent defaults, pick per the team/project's existing preference — neither is a "smaller" choice. Less ceremony than Angular. Pairs with Vertical Slice or plain structure. |
+| Complex web app, heavy business logic | [angular](../02-web/angular/angular.md) | Structured, opinionated, scales with team size and complexity. Organized by feature, per [web architecture](../02-web/architecture.md). |
+| Medium/small web app, or a simple landing page | [vuejs](../02-web/vuejs/vuejs.md) or [react](../02-web/react/react.md) | Equivalent defaults, pick per the team/project's existing preference — neither is a "smaller" choice. Less ceremony than Angular. Organized by feature, per [web architecture](../02-web/architecture.md). |
 | Styling, every web project | [tailwind-css](../02-web/tailwind-css.md) | Always Tailwind, no exceptions. |
 
 ### Package manager (Node.js projects)
@@ -37,4 +37,4 @@ Every project also reads [dependency-management](dependency-management.md), rega
 
 ## Composing a project's context
 
-Once the stack for a given project is picked from the tables above, read the global layer (`00-global/`), that stack's own folder (list it with `ls`, e.g. `01-mobile/flutter/`), and whichever shared notes the project pairs with, in the order the root [README](../README.md)'s "How an agent should use this repository" lays out — that section also covers how the project's own `/docs/` and `CLAUDE.md` get written from them.
+Once the stack for a given project is picked from the tables above, read the global layer (`00-global/`), that stack's own folder (list it with `ls`, e.g. `01-mobile/flutter/`), and whichever shared notes the project pairs with, in the order the root [README](../README.md)'s "How an agent should use this repository" lays out — that section also covers how the project's own `/docs/` and `AGENTS.md` get written from them.

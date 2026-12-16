@@ -21,6 +21,10 @@ Rules that apply to every project, regardless of stack — written once here. Ea
 - Avoid generic, content-free names (`data`, `result`, `item`, `obj`, `temp`) for any variable or parameter whenever a name that describes what the value actually represents is available — `pendingOrder`, not `order`, once there's more than one order-shaped value in scope. A generic name forces the reader to trace the code back to figure out what it holds; a descriptive one says it up front.
 - The stack's `coding-standards.md` shows a bad/good example in its own language.
 
+## Control flow
+
+- Prefer **guard clauses** over nested conditionals: check the failure/exit conditions first and return or throw immediately, so the happy path reads top to bottom with no more than one level of nesting. The stack's `coding-standards.md` shows an example in its own language.
+
 ## No magic values
 
 - Never inline literal strings or numbers that carry meaning (status codes, role names, config keys, thresholds, route paths, storage keys, etc.).
@@ -99,7 +103,7 @@ A task is never "done" just because it behaves correctly or compiles. Code can l
 
 ## Ask vs. assume
 
-- **Ask, and don't proceed until answered**, when: the decision is business/domain-specific and not inferable from the existing code or this repository (e.g. what should happen when a field is null in a specific business flow); multiple reasonable interpretations exist with materially different outcomes (breaking vs. additive change, the shape of a data model). Check the project's `CLAUDE.md` first — don't ask what's already documented there.
-- **Decide and proceed**, when: it's a routine implementation detail with one obviously-correct answer given the codebase's existing patterns (naming a variable, extracting a duplicate); it's already resolved by a repository note or the project's `CLAUDE.md`.
+- **Ask, and don't proceed until answered**, when: the decision is business/domain-specific and not inferable from the existing code or this repository (e.g. what should happen when a field is null in a specific business flow); multiple reasonable interpretations exist with materially different outcomes (breaking vs. additive change, the shape of a data model). Check the project's `AGENTS.md` first — don't ask what's already documented there.
+- **Decide and proceed**, when: it's a routine implementation detail with one obviously-correct answer given the codebase's existing patterns (naming a variable, extracting a duplicate); it's already resolved by a repository note or the project's `AGENTS.md`.
 - **Never guess an API, method, or parameter** that hasn't been verified against real code or official documentation (the stack's `sources.md`) — that's always a case to check, never to fabricate.
 - If proceeding on a judgment call rather than asking, state the assumption explicitly (in the PR description or a note to the developer) instead of deciding silently. Silent, unstated assumptions are exactly what produce a "reasonable but wrong" decision that only surfaces at review.

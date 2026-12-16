@@ -29,7 +29,7 @@ Stack-specific additions to [engineering-principles](../../00-global/engineering
 
 ## Control flow
 
-- Prefer **guard clauses** over nested conditionals: check failure/exit conditions first and return or throw immediately, so the method body isn't wrapped in an ever-deepening `if`. The main logic should read top-to-bottom with no more than one level of nesting for the happy path.
+- The [guard-clause rule](../../00-global/engineering-principles.md#control-flow) in this stack:
 
 ```csharp
   // Bad — main logic buried inside nested conditions

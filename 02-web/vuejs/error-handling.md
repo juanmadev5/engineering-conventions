@@ -8,7 +8,8 @@ Stack-specific additions to [error-handling-principles](../../00-global/error-ha
 
 ## Exception handling
 
-- A single, shared API client wrapper (an `axios` instance with a response interceptor, or a `fetch` wrapper used by every composable in `services/`) is the one place raw HTTP errors get caught and normalized into a common `AppError` type before they reach a composable/component — feature code consumes `AppError`, never a raw `AxiosError`/`Response` deep in a composable.
+- A single, shared API client wrapper (an `axios` instance with a response interceptor, or a `fetch` wrapper used by every composable in `services/`) is the one place raw HTTP errors get caught and normalized into a common `ApiError` type before they reach a composable/component — feature code consumes `ApiError`, never a raw `AxiosError`/`Response` deep in a composable.
+- That client is also where an error becomes text for the user: the app's own translation of the API's codes, never the server's message. A code with no translation falls back to a generic translated message.
 
 ## Global error boundary
 
@@ -17,7 +18,7 @@ Stack-specific additions to [error-handling-principles](../../00-global/error-ha
 
 ## Logging
 
-- **loglevel** for all logging — a leveled wrapper (`error`/`warn`/`info`/`debug`) around `console.*` instead of bare `console.log` calls scattered through the codebase; the minimum log level is configured per environment (`debug`/`info` enabled in development, `warn`/`error` only in production builds).
+- **loglevel** for all logging, set up in `shared/logging/` — a leveled wrapper (`error`/`warn`/`info`/`debug`) around `console.*` instead of bare `console.log` calls scattered through the codebase; the minimum log level is configured per environment (`debug`/`info` enabled in development, `warn`/`error` only in production builds).
 
 ## Correlation ID
 

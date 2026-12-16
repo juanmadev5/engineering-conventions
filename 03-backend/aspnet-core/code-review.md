@@ -28,13 +28,9 @@ On top of the minimum in [code-review](../../00-global/code-review.md)'s securit
   [HttpGet("{id}")]
   public async Task<Customer> Get(Guid id) => await _dbContext.Customers.FindAsync(id);
 
-  // Good — a DTO shaped for the API contract, decoupled from the persistence model
-  [HttpGet("{id}")]
-  public async Task<CustomerResponse> Get(Guid id)
-  {
-      var customer = await _dbContext.Customers.FindAsync(id);
-      return new CustomerResponse(customer.Id, customer.Name, customer.Email);
-  }
+  // Good — the operation returns a DTO shaped for the API contract, decoupled from the persistence model
+  [HttpGet("{id:guid}")]
+  public Task<CustomerResponse> Get(Guid id) => _getCustomer.GetAsync(id);
 ```
 
 - Enums persisted or transmitted by ordinal/index/numeric value instead of name:

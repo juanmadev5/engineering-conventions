@@ -10,6 +10,8 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 - **Vitest** as the test runner, **React Testing Library** for component tests (queries by role/text, never by CSS class or internal state), **MSW** (Mock Service Worker) to mock HTTP calls at the network level instead of mocking `fetch`/`axios` directly. **Playwright** for e2e when a project needs it.
 
+- Tests live in a `__tests__/` folder next to the code they cover, never beside the source file.
+
 ## Structure — Given-When-Then
 
 - Nested with `describe`, the expectation in the innermost `it`:
@@ -34,3 +36,4 @@ describe("given an order with no items", () => {
 ## Mocking
 
 - A custom hook's own dependencies (API client, other hooks it calls) are mocked via `vi.mock(...)`, and any HTTP call via MSW handlers.
+- A hook is tested with `renderHook`; form validation is asynchronous, so the test waits with `waitFor`.

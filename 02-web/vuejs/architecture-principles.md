@@ -4,19 +4,13 @@ tags: [vuejs, architecture]
 
 # Architecture Principles — Vue.js
 
-## Clean Architecture vs. Vertical Slice
+## Feature-first
 
-Both are acceptable defaults. The choice depends on project size and how much business logic it carries — not on personal preference.
+Follows [web architecture](../architecture.md). See the [project structure](vuejs.md#project-structure).
 
-- **Clean Architecture** (layered: domain / application / infrastructure / presentation, dependencies pointing inward) — default for apps with real, long-lived business logic, or any project expected to grow, be maintained by more than one person, or live for years.
-- **Vertical Slice** (organized by feature/use case, each slice owning its own request→response path) — default for medium-sized apps where features are largely independent of each other, or apps that have enough logic to not be a script but not enough to justify a full layered split.
-- **Neither / plain structure** — for small, low-logic apps. Don't force an architecture pattern where there's no complexity to manage.
+## General principles
 
-When in doubt, pick the simpler option. Escalate to a heavier pattern only when the current structure is visibly causing friction (duplicated logic, tangled dependencies, hard-to-test business rules) — not preemptively.
-
-## General principles (apply under either style)
-
-- **Dependency direction**: business/domain logic never depends on Vue components, browser APIs, or infrastructure details. Infrastructure (HTTP clients, storage SDKs) implements interfaces defined by the layer/slice that needs them, not the other way around.
+- **Dependency direction**: business/domain logic never depends on Vue components, browser APIs, or infrastructure details. Infrastructure (HTTP clients, storage SDKs) implements interfaces defined by the feature that needs them, not the other way around.
   
 ```typescript
   // Bad — domain logic depends on a concrete infrastructure implementation
@@ -51,7 +45,7 @@ When in doubt, pick the simpler option. Escalate to a heavier pattern only when 
   }
 ```
 
-- **Always depend on an interface, from the first implementation — testability alone justifies it.** Don't wait for a second real implementation before introducing the abstraction; needing to substitute a test double when unit-testing a consumer is reason enough on its own. Applies the same way under Clean Architecture and Vertical Slice — no carve-out for "it's simple" or "there's only one implementation today."
+- **Always depend on an interface, from the first implementation — testability alone justifies it.** Don't wait for a second real implementation before introducing the abstraction; needing to substitute a test double when unit-testing a consumer is reason enough on its own. No carve-out for "it's simple" or "there's only one implementation today."
   
 ```typescript
   interface EmailSender {
@@ -69,5 +63,3 @@ When in doubt, pick the simpler option. Escalate to a heavier pattern only when 
   }
   
 ```
-
-- **Consistency within a project beats a "better" pattern mid-stream**: don't mix Clean Architecture in one feature and Vertical Slice in another within the same codebase without a deliberate, documented reason.

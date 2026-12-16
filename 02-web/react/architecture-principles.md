@@ -4,19 +4,13 @@ tags: [react, architecture]
 
 # Architecture Principles — React
 
-## Clean Architecture vs. Vertical Slice
+## Feature-first
 
-Both are acceptable defaults. The choice depends on project size and how much business logic it carries — not on personal preference.
+Follows [web architecture](../architecture.md). See the [project structure](react.md#project-structure).
 
-- **Clean Architecture** (layered: domain / application / infrastructure / presentation, dependencies pointing inward) — default for apps with complex business logic and long-lived state, or any project expected to grow, be maintained by more than one person, or live for years.
-- **Vertical Slice** (organized by feature/use case, each slice owning its own request→response path) — default for medium-sized apps where features are largely independent of each other. This is React's most common fit — see [react.md](react.md)'s project structure.
-- **Neither / plain structure** — for small, low-logic apps. Don't force an architecture pattern where there's no complexity to manage.
+## General principles
 
-When in doubt, pick the simpler option. Escalate to a heavier pattern only when the current structure is visibly causing friction (duplicated logic, tangled dependencies, hard-to-test business rules) — not preemptively.
-
-## General principles (apply under either style)
-
-- **Dependency direction**: business/domain logic never depends on React, the DOM, or infrastructure details. Infrastructure (HTTP clients, browser storage, third-party SDKs) implements interfaces defined by the layer/slice that needs them, not the other way around.
+- **Dependency direction**: business/domain logic never depends on React, the DOM, or infrastructure details. Infrastructure (HTTP clients, browser storage, third-party SDKs) implements interfaces defined by the feature that needs them, not the other way around.
 
 ```typescript
   // Bad — the hook depends on a concrete infrastructure type
@@ -54,7 +48,7 @@ When in doubt, pick the simpler option. Escalate to a heavier pattern only when 
   }
 ```
 
-- **Always depend on an interface, from the first implementation — testability alone justifies it.** Don't wait for a second real implementation before introducing the abstraction; needing to substitute a test double when unit-testing a consumer is reason enough on its own. Applies the same way under Clean Architecture and Vertical Slice — no carve-out for "it's simple" or "there's only one implementation today."
+- **Always depend on an interface, from the first implementation — testability alone justifies it.** Don't wait for a second real implementation before introducing the abstraction; needing to substitute a test double when unit-testing a consumer is reason enough on its own. No carve-out for "it's simple" or "there's only one implementation today."
 
 ```typescript
   interface EmailSender {
@@ -70,5 +64,3 @@ When in doubt, pick the simpler option. Escalate to a heavier pattern only when 
     // needed to verify a confirmation gets sent after an order is placed.
   }
 ```
-
-- **Consistency within a project beats a "better" pattern mid-stream**: don't mix Clean Architecture in one feature and Vertical Slice in another within the same codebase without a deliberate, documented reason.

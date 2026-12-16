@@ -17,6 +17,7 @@ Applies to every project, regardless of stack — how a dependency is chosen, ve
 
 - **Caret/tilde ranges are allowed for minor/patch versions** (`^1.2.3` in `package.json`, the ecosystem-equivalent floating minor/patch elsewhere) — never a range that allows a major version bump, since that's where breaking changes live.
 - The **lockfile is what actually pins the resolved version** (`pnpm-lock.yaml`, `packages.lock.json`, a Maven `dependency:tree`-verified `pom.xml`) and is always committed — a caret range in the manifest is a stated tolerance for what's allowed to move, not a substitute for reproducible installs.
+- The package manager is pinned per project (`packageManager` in `package.json`, and the same version in its Dockerfile).
 - Bumping a major version is a deliberate, reviewed change (read the changelog, check for breaking changes called out) — never an incidental side effect of a routine `pnpm update`/restore.
 
 ## Keeping dependencies current

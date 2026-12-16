@@ -15,6 +15,10 @@ Curated index of this stack's own official documentation — the vetted entry po
 - Official reference documentation entry point: <https://docs.spring.io/spring-boot/index.html>
 - Maven plugin reference (packaging, running, build-info generation): <https://docs.spring.io/spring-boot/maven-plugin/>
 
+## Spring AOP
+
+- Aspect oriented programming with Spring (`@Aspect`, `@Around`): <https://docs.spring.io/spring-framework/reference/core/aop.html>
+
 ## Spring Security
 
 - OAuth2 Resource Server reference (JWT/opaque bearer token validation against any OIDC-compliant identity provider): <https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html>
@@ -63,10 +67,6 @@ Curated index of this stack's own official documentation — the vetted entry po
 
 - SLF4J user manual: <https://www.slf4j.org/manual.html>
 - Logback manual: <https://logback.qos.ch/manual/index.html>
-
-## OpenTelemetry (Java)
-
-- Java documentation (traces, metrics, logs): <https://opentelemetry.io/docs/languages/java/>
 
 ## Checkstyle
 

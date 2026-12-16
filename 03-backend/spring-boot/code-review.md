@@ -31,11 +31,10 @@ On top of the minimum in [code-review](../../00-global/code-review.md)'s securit
       return customerRepository.findById(id).orElseThrow();
   }
 
-  // Good — a DTO shaped for the API contract, decoupled from the persistence model
+  // Good — the operation returns a DTO shaped for the API contract, decoupled from the persistence model
   @GetMapping("/{id}")
   public CustomerResponse get(@PathVariable UUID id) {
-      Customer customer = customerRepository.findById(id).orElseThrow();
-      return new CustomerResponse(customer.getId(), customer.getName(), customer.getEmail());
+      return getCustomer.execute(id);
   }
 ```
 
