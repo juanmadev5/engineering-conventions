@@ -32,7 +32,7 @@ public Customer get(@PathVariable UUID id) {
 // Good
 @GetMapping("/{id}")
 public CustomerResponse get(@PathVariable UUID id) {
-    return getCustomer.execute(id);
+    return customers.get(id);
 }
 ```
 

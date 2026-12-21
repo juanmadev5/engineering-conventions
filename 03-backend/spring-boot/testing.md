@@ -20,7 +20,7 @@ Test method names read as `given_<context>_when_<action>_then_<outcome>`:
 void given_orderHasNoItems_when_processing_then_throwsIllegalStateException() {
     // Given
     var order = new Order(List.of());
-    var sut = new OrderService(repositoryMock);
+    var sut = new OrderServiceImpl(repositoryMock);
 
     // When
     ThrowingCallable act = () -> sut.processOrder(order);

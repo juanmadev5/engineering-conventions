@@ -6,13 +6,25 @@ tags: [backend, architecture]
 
 Applies to **every** backend project, building on [architecture-principles](../00-global/architecture-principles.md). Each backend stack's own note adds its exact folder casing, framework idioms, and concrete layout tree.
 
-## Vertical Slice Architecture
+## Feature-first layout
 
-Organize code by feature and then by operation inside one application project/module:
+Organize code by feature (business area) first, inside one application project/module. There are no top-level layer folders (`controllers/`, `services/`, `repositories/`) shared by every feature: what a feature needs lives inside the feature. Each backend stack's note fixes **one** of these two layouts inside a feature, and every project on that stack uses it:
 
-- **Feature controllers** handle routing, binding, and HTTP status codes, injecting operations via constructor injection.
-- **At the feature root** live only controllers and operations. An operation with files of its own (request, validator, response) gets its own folder/package containing all of them; everything else shared by the feature's operations (entities, enums, shared responses, repository interfaces/implementations, rules, exceptions) goes in the feature's `shared` folder/package. A feature with neither operations nor a controller of its own keeps its files directly in its folder/package. There is no central repositories folder.
-- **Keep the operation, its request/response DTOs, and any operation-specific validation or mapping together.**
+- **Vertical slices**: the feature is organized by operation.
+  - At the feature root live only controllers and operations. An operation with files of its own (request, validator, response) gets its own folder/package containing all of them. Everything else shared by the feature's operations (entities, enums, shared responses, repository interfaces/implementations, rules, exceptions) goes in the feature's `shared` folder/package.
+  - Keep the operation, its request/response DTOs, and any operation-specific validation or mapping together.
+- **Layers per feature**: the feature is organized by layer, one folder/package per layer, created only once it has a file:
+  - `controller/`: the feature's controllers.
+  - `service/`: one service per feature (interface and implementation) with one public method per operation, plus the feature's helper components and the interfaces it needs from outside (implemented in `infrastructure/`).
+  - `repository/`: the feature's repository interfaces/implementations.
+  - `domain/`: entities, enums, value types and business rules.
+  - `dto/`: request, response, and result types crossing the service boundary.
+  - A feature whose controllers serve clearly separate resources may have one service per resource instead of one per feature.
+
+In both layouts:
+
+- **Feature controllers** handle routing, binding, and HTTP status codes, injecting operations or services via constructor injection.
+- A feature with neither operations nor a controller of its own keeps its files directly in its folder/package (vertical slices) or in its layer folders/packages (layers per feature). There is no central repositories folder.
 - **Put rules shared by operations on the feature model** (unit-testable without an HTTP server or database); exercise database queries and writes in integration tests.
 - **Ownership over convenience**: keep types used by several operations in their owning feature, even when other features also use them. Move a contract or infrastructure component to a shared location only when several features rely on it and none owns it.
 - **Entry point only composes/bootstraps**: detailed registration and wiring live in dedicated configuration/composition units.
@@ -52,19 +64,19 @@ Cases that look like two places at once:
 
 ### A new operation in an existing feature
 
-1. **Operation**: interface + implementation, with its request (and validator where applicable), placed per the stack's layout.
+1. **Operation**: with vertical slices, an interface + implementation with its request (and validator where applicable); with layers per feature, a method on the feature's service interface and implementation, with its request in `dto/`. Placed per the stack's layout.
 2. **Response**: a `…Response` record with a `From`/`from` mapper exposing only log-safe fields to the operation log.
 3. **Data**: add the query/method to the feature's repository interface (and implementation, if explicit).
-4. **Wiring / transaction**: register the operation behind the cross-cutting logging wrapper and/or mark its transaction boundary per the stack note.
+4. **Wiring / transaction**: make sure the operation runs behind the cross-cutting logging wrapper and mark its transaction boundary per the stack note.
 5. **Endpoint** in the feature's controller: explicit route, authorization, and OpenAPI documentation.
 6. **Tests**, when warranted — see [backend-conventions](backend-conventions.md#testing) and the stack's `testing.md`.
 
 ### A new feature with its own table
 
 1. **Table** in a SQL migration script (see [backend-conventions](backend-conventions.md#data-access--migrations)).
-2. **Entity** in the feature's `shared` folder/package (tenant-scoped when the app is multi-tenant).
-3. **Mapping & repository** per the stack note (repository owned by the feature's `shared` folder/package).
-4. **Controller** at the feature root, then each operation as above.
+2. **Entity** in the feature's `shared` (vertical slices) or `domain` (layers per feature) folder/package, tenant-scoped when the app is multi-tenant.
+3. **Mapping & repository** per the stack note, the repository owned by the feature (`shared` or `repository` folder/package).
+4. **Controller** at the feature root (vertical slices) or in its `controller` folder/package (layers per feature), then each operation as above.
 
 ### A new setting
 

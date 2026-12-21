@@ -74,7 +74,7 @@ Each stack folder bundles exactly five stack-specific notes: `<stack>.md`, `test
 Three layers preserve both **isolation** (an agent working on one stack never sees code or idioms from a competing stack) and **single source of truth** (a rule is edited in one place, never copied across seven folders):
 
 1. `00-global/` holds rules that apply to every stack, with no code examples and no stack names.
-2. Category notes (`02-web/*.md`, `03-backend/*.md`) hold rules shared by every stack in that category (feature-first layout, pnpm, Tailwind, i18n, Vertical Slice, SQL migrations, Redis, Testcontainers, REST contract).
+2. Category notes (`02-web/*.md`, `03-backend/*.md`) hold rules shared by every stack in that category (feature-first layout, pnpm, Tailwind, i18n, backend feature layouts, SQL migrations, Redis, Testcontainers, REST contract).
 3. Each stack folder holds only the delta specific to its language and framework.
 
 ### Git

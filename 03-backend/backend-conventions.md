@@ -43,8 +43,8 @@ Shared conventions for **every** backend project, building on `00-global/` and [
 
 - A rejected request body returns **`422 Unprocessable Entity`** ([rest-api-design](rest-api-design.md)), not `400`.
 - Per-field validation codes are derived in **one single place** from the rule/constraint that failed — never hand-written per validator or DTO.
-- **No mediator library.** Controllers inject feature operations directly via constructor injection through their interfaces.
-- Every operation runs behind **one cross-cutting logging wrapper** (decorator/aspect) that logs start, outcome, and duration without logging boilerplate in the operation. Requests and responses decide which of their fields are safe to log.
+- **No mediator library.** Controllers inject the feature's operations (vertical slices) or service (layers per feature) directly via constructor injection through their interfaces.
+- Every operation (an operation class, or a public method of a feature service) runs behind **one cross-cutting logging wrapper** (decorator/aspect) that logs start, outcome, and duration without logging boilerplate in the operation. Requests and responses decide which of their fields are safe to log.
 
 ## Error handling & logging
 
@@ -60,7 +60,7 @@ Builds on [testing-principles](../00-global/testing-principles.md):
 
 - **Testcontainers** for integration and E2E tests needing real Postgres/Redis — never a shared manual-dev instance. Each test class/fixture owns ephemeral containers so tests stay isolated and reproducible everywhere, CI included.
 - Three test tiers, by what they need:
-  - **Unit tests**: organized by feature (or area outside features) without mirroring inner subfolders (`shared/`, operation folders). Repositories and other dependencies are mocked. Exercise business rules directly (e.g. given five units in stock, reserving six fails and leaves five available).
+  - **Unit tests**: organized by feature (or area outside features) without mirroring inner subfolders (`shared/`, operation folders, layer folders). Repositories and other dependencies are mocked. Exercise business rules directly (e.g. given five units in stock, reserving six fails and leaves five available).
   - **Integration tests**: schema, ORM mappings, repositories, and external clients against real containers.
   - **End-to-end API tests**: business flows across features and the cross-cutting HTTP contract (status codes, public response fields, access rules, error shape, pagination, OpenAPI). Start the whole API in-process, call it only through HTTP against real containers, authenticate through the real login, and pin time with a replaceable time/clock abstraction. Whatever unit or integration tests cover cheaply stays there.
 - **Atomic writes & rollback tests**: apply SQL migrations to a Testcontainers PostgreSQL database and exercise the real operation against it, asserting persisted state outside the operation's transaction/scope.

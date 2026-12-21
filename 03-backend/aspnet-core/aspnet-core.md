@@ -8,7 +8,7 @@ Default .NET backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase` (`Features/<Feature>/`, `Configuration/`, `Composition/`, `Scheduling/`, `HealthChecks/`, `ErrorHandling/`, `Security/`, `Infrastructure/<Area>/`, `Persistence/`, `Validation/`, `Logging/`, `Utils/`, `Shared/`):
+Follows [backend architecture](../architecture.md) with the **vertical slices** feature layout in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase` (`Features/<Feature>/`, `Configuration/`, `Composition/`, `Scheduling/`, `HealthChecks/`, `ErrorHandling/`, `Security/`, `Infrastructure/<Area>/`, `Persistence/`, `Validation/`, `Logging/`, `Utils/`, `Shared/`):
 
 ```text
 api/

@@ -13,36 +13,40 @@ Default Java backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`):
+Follows [backend architecture](../architecture.md) with the **layers per feature** layout in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
 
 ```text
 pom.xml
 src/main/java/com/example/api/
   ApiApplication.java
   orders/
-    OrdersController.java
-    CancelOrder.java
-    CancelOrderService.java
-    create/
-      CreateOrder.java
-      CreateOrderService.java
-      CreateOrderRequest.java
-    shared/
-      Order.java
-      OrderResponse.java
+    controller/
+      OrdersController.java
+    service/
+      OrderService.java
+      OrderServiceImpl.java
+    repository/
       OrderRepository.java
+    domain/
+      Order.java
+      OrderStatus.java
+    dto/
+      CreateOrderRequest.java
+      OrderResponse.java
 src/main/resources/db/migration/
 src/test/java/com/example/api/
-  orders/CancelOrderTest.java
+  orders/OrderTest.java
   e2e/
 ```
 
 - **`ApiApplication` only bootstraps**: bean wiring lives in `@Configuration` classes.
+- **One service per feature**: the `OrderService` interface declares one method per operation, named for what it does (`create`, `cancel`, `list`), and the `@Service` class `OrderServiceImpl` implements it. Controllers inject the interface. Services of other features are injected through their interfaces too; a feature never reaches into another feature's repository when that feature's service offers the operation.
+- **Helpers stay private to the service** unless several operations of other classes need them; a rule shared by operations goes on the `domain/` model.
 
 ### Stack-specific additions to "Adding something new"
 
-- **New operation**: interface (`CreateOrder`) and `@Service` implementation (`CreateOrderService`), annotated per [Service transactions](#service-transactions).
-- **New feature with table**: entity (tenant-scoped when multi-tenant) and repository interface in `<feature>/shared/`.
+- **New operation**: a method on the feature's service interface and its implementation, annotated per [Service transactions](#service-transactions), with its request record in `dto/`.
+- **New feature with table**: entity (tenant-scoped when multi-tenant) in `<feature>/domain/` and repository interface in `<feature>/repository/`.
 - **New setting**: `@ConfigurationProperties` class in `configuration/` with its prefix as a constant.
 
 ## Configuration & secrets
@@ -159,9 +163,9 @@ Builds on [backend-conventions](../backend-conventions.md#data-access--migration
 
 ## Service transactions
 
-- Annotate public write methods on services with `@Transactional` (e.g. `CreateOrderService.execute()`). With default propagation, all repositories participate in the transaction; unchecked exceptions and `Error` trigger rollback (specify `rollbackFor` for checked exceptions).
+- Annotate public write methods on services with `@Transactional` (e.g. `OrderServiceImpl.create()`). With default propagation, all repositories participate in the transaction; unchecked exceptions and `Error` trigger rollback (specify `rollbackFor` for checked exceptions).
 - Annotate query-only methods (or query-only service classes) with `@Transactional(readOnly = true)` to pass the read-only hint to the persistence provider.
 
 ## Request flow
 
-- Every operation is injected via its interface and logged by one `@Aspect` around the operations recording start, outcome, and duration.
+- Every feature service is injected via its interface and logged by one `@Aspect` around the public methods of the `service` packages, recording the operation (`OrderService.create`), outcome, and duration.

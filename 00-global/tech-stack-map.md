@@ -20,7 +20,7 @@ Decision map: given a project's shape, which technology to reach for. Read once 
 | Project shape | Choice | Notes |
 | --- | --- | --- |
 | Every project that needs a backend | [aspnet-core](../03-backend/aspnet-core/aspnet-core.md) or [spring-boot](../03-backend/spring-boot/spring-boot.md) | Equivalent defaults — pick per the team/project's language ecosystem (.NET vs Java); neither is a "smaller" choice. Default even for small APIs. |
-| Every backend project (shared) | [architecture](../03-backend/architecture.md), [backend-conventions](../03-backend/backend-conventions.md), and (for REST APIs) [rest-api-design](../03-backend/rest-api-design.md) | Vertical Slice Architecture with feature controllers, SQL migrations, Redis caching, and REST contract. |
+| Every backend project (shared) | [architecture](../03-backend/architecture.md), [backend-conventions](../03-backend/backend-conventions.md), and (for REST APIs) [rest-api-design](../03-backend/rest-api-design.md) | Feature-first layout (vertical slices or layers per feature, fixed by the stack) with feature controllers, SQL migrations, Redis caching, and REST contract. |
 
 ## Composing a project's conventions
 
