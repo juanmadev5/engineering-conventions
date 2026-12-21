@@ -13,29 +13,33 @@ Default Java backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) with the **layers per feature** layout in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
+Follows [backend architecture](../architecture.md) with the **layers per feature** layout in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`features/<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), with every feature under `features/` so the cross-cutting packages stay apart from business code, and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
 
 ```text
 pom.xml
 src/main/java/com/example/api/
   ApiApplication.java
-  orders/
-    controller/
-      OrdersController.java
-    service/
-      OrderService.java
-      OrderServiceImpl.java
-    repository/
-      OrderRepository.java
-    domain/
-      Order.java
-      OrderStatus.java
-    dto/
-      CreateOrderRequest.java
-      OrderResponse.java
+  configuration/
+  security/
+  infrastructure/
+  features/
+    orders/
+      controller/
+        OrdersController.java
+      service/
+        OrderService.java
+        OrderServiceImpl.java
+      repository/
+        OrderRepository.java
+      domain/
+        Order.java
+        OrderStatus.java
+      dto/
+        CreateOrderRequest.java
+        OrderResponse.java
 src/main/resources/db/migration/
 src/test/java/com/example/api/
-  orders/OrderTest.java
+  features/orders/OrderTest.java
   e2e/
 ```
 
@@ -46,7 +50,7 @@ src/test/java/com/example/api/
 ### Stack-specific additions to "Adding something new"
 
 - **New operation**: a method on the feature's service interface and its implementation, annotated per [Service transactions](#service-transactions), with its request record in `dto/`.
-- **New feature with table**: entity (tenant-scoped when multi-tenant) in `<feature>/domain/` and repository interface in `<feature>/repository/`.
+- **New feature with table**: entity (tenant-scoped when multi-tenant) in `features/<feature>/domain/` and repository interface in `features/<feature>/repository/`.
 - **New setting**: `@ConfigurationProperties` class in `configuration/` with its prefix as a constant.
 
 ## Configuration & secrets
