@@ -27,8 +27,8 @@ Shared conventions for **every** backend project, building on `00-global/` and [
 
 - An operation never uses the ORM context/entity manager directly — it depends on the repository interface owned by its feature.
 - Table and column names follow PostgreSQL `snake_case`.
-- **Schema changes never go through ORM-generated migrations or auto-DDL.** Every SQL database backend uses hand-written, versioned SQL scripts (`V{number}__{description}.sql`, strictly sequential) — mandatory, not a per-project choice:
-  - Until the first production deploy, the schema lives in a single initial script (`V001__schema.sql` / `V1__schema.sql`) that may be edited in place (recreate local databases afterwards). From that deploy on, a shipped script is never edited — every schema change is a new script.
+- **Schema changes never go through ORM-generated migrations or auto-DDL.** Every SQL database backend uses hand-written, versioned SQL scripts (`V{number}__{description}.sql`, with a three-digit, zero-padded and strictly sequential number) — mandatory, not a per-project choice:
+  - Until the first production deploy, the schema lives in a single initial script (`V001__schema.sql`) that may be edited in place (recreate local databases afterwards). From that deploy on, a shipped script is never edited — every schema change is a new script.
   - Migrations run at startup gated behind a config flag so they can be disabled per environment/replica, and must be concurrency-safe when multiple replicas start simultaneously.
   - ORM entity mappings describe the existing schema created by the SQL scripts; they never generate one.
 

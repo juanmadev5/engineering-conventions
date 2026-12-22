@@ -152,7 +152,7 @@ Builds on [backend-conventions](../backend-conventions.md#data-access--migration
 - Direct JPA annotations (`@Entity`, `@Table`, `@Column`) on entity classes are the idiomatic default; configure a `PhysicalNamingStrategy` (`spring.jpa.hibernate.naming.physical-strategy`) for Postgres `snake_case` instead of annotating every column.
 - `spring.jpa.hibernate.ddl-auto` is always `validate` (or `none`) in every environment, including local dev.
 - **Flyway** (`flyway-core` + `org.flywaydb:flyway-database-postgresql`) for SQL migrations:
-  - Scripts live in `src/main/resources/db/migration/` named `V1__schema.sql`, `V2__performance_indexes.sql`.
+  - Scripts live in `src/main/resources/db/migration/` named `V001__schema.sql`, `V002__performance_indexes.sql`, zero-padded and strictly sequential.
   - Spring Boot auto-configures Flyway at startup, gated behind `spring.flyway.enabled`. Flyway handles multi-replica concurrency locking via `flyway_schema_history`.
 
 ## Caching
