@@ -36,6 +36,9 @@ public CustomerResponse get(@PathVariable UUID id) {
 }
 ```
 
+- Hand-written loggers or assign-only constructors outside `domain/`, or any Lombok annotation inside it ([Lombok](spring-boot.md#lombok)).
+- Entities with public fields.
+- State checked on an entity loaded before taking the lock that protects it: lock first, then load and check.
 - Enums persisted with `EnumType.ORDINAL` instead of `EnumType.STRING`:
 
 ```java

@@ -63,6 +63,12 @@ Curated official docs for Spring Boot. Rules for sources: [sources-policy](../..
 - Docs: <https://testcontainers.com/>
 - Postgres module: <https://java.testcontainers.org/modules/databases/postgres/>
 
+## Lombok
+
+- Features: <https://projectlombok.org/features/>
+- `@Slf4j` (`@Log` family): <https://projectlombok.org/features/log>
+- Maven setup: <https://projectlombok.org/setup/maven>
+
 ## SLF4J + Logback
 
 - SLF4J manual: <https://www.slf4j.org/manual.html>

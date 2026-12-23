@@ -66,6 +66,7 @@ Builds on [backend-conventions](../backend-conventions.md#configuration--secrets
 - **JSON**: `camelCase` is Jackson's default — no custom naming strategy or per-field `@JsonProperty`.
 - **Enums**: Jackson serializes by `Enum.name()` (`UPPER_SNAKE_CASE` by Java convention) — never override to ordinal; persist with `@Enumerated(EnumType.STRING)` and a Postgres `CHECK` constraint.
 - **Controller methods & URIs**: match controller method names to what they do (`getCustomerById`, not `get2`/`handle`). Build `Location` URIs via `ServletUriComponentsBuilder` or a named route helper, never hand-concatenated strings.
+- **Lombok**: every project includes it (`org.projectlombok:lombok`, `optional`, version managed by the Spring Boot parent, `<proc>full</proc>` in `maven-compiler-plugin`), used per [Lombok](#lombok).
 - **Callback/lambda parameters** (Stream `.map`/`.filter`/`.collect` pipelines):
 
 ```java
@@ -109,6 +110,43 @@ public Order processOrder(Order order) {
 
 - **Doc-comments**: Javadoc `/** ... */` when [engineering-principles](../../00-global/engineering-principles.md) calls for one (e.g. `.stream().map().collect()` pipelines, complex generics, reflection, Strategy/Visitor patterns).
 
+## Lombok
+
+Outside `domain/`, never hand-write what Lombok generates:
+
+| Need | Use |
+|---|---|
+| Logger | `@Slf4j` on the class, logging through `log` — never `LoggerFactory.getLogger(...)` |
+| Constructor that only assigns injected `final` fields | `@RequiredArgsConstructor` |
+| Constants/utility class that is never instantiated | `final class` with `@NoArgsConstructor(access = AccessLevel.PRIVATE)` |
+
+- **Never in `domain/`**: entities, value types, enums and domain exceptions are plain Java. The same goes for the base entities in `persistence/`. Entities have `private` fields, only the getters and setters something uses, and methods named for the business action (`cancel()`, `reschedule(...)`) for rules and state changes — never public fields.
+- **DTOs and settings are `record`s**, never `@Data`/`@Value` classes.
+- Keep a hand-written constructor when it does more than assign its parameters (derives a value, builds a client, calls `super`).
+- Avoid `@Data`, `@SneakyThrows`, `@Builder` on a type with a clear constructor, and field injection (`@Autowired`).
+
+```java
+// Bad
+@Service
+public class OrderServiceImpl implements OrderService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
+
+    private final OrderRepository orderRepository;
+
+    public OrderServiceImpl(OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
+    }
+}
+
+// Good
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class OrderServiceImpl implements OrderService {
+    private final OrderRepository orderRepository;
+}
+```
+
 ## Authentication & authorization
 
 - **Spring Security** for the filter chain, method security (`@PreAuthorize`), CORS, and OAuth2 Resource Server (JWT/opaque bearer token validation against the project's OIDC issuer).
@@ -139,7 +177,7 @@ public ResponseEntity<CreateOrderResponse> create(@Valid @RequestBody CreateOrde
 
 Mandatory before considering any task done ([engineering-principles](../../00-global/engineering-principles.md)):
 
-- Enable Checkstyle's `UnusedImports` and `PackageDeclaration` (package matches directory) checks.
+- Enable Checkstyle's `UnusedImports` and `PackageDeclaration` (package matches directory) checks, and enforce the [Lombok](#lombok) rules with `IllegalImport`: `org.slf4j.Logger`/`LoggerFactory` everywhere, and `lombok` under `domain/`.
 - `mvn compile` — zero new compiler warnings.
 - `mvn checkstyle:check` (`maven-checkstyle-plugin`) — style/convention enforcement; must pass clean.
 - Optional for large projects: **SpotBugs** or **PMD** as Maven plugins (in addition to, never replacing, the commands above).
