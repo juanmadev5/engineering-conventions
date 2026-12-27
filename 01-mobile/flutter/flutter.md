@@ -80,7 +80,6 @@ lib/
   main.dart
   ui/
     core/
-      strings.dart
       theme/
         app_theme.dart
       widgets/
@@ -133,7 +132,6 @@ test/
 | `ui/<feature>/view_models/` | Its sealed states. | `<screen>_state.dart` → `orders_state.dart` | Logic. |
 | `ui/<feature>/widgets/` | The View: one screen widget per route. | `<screen>_screen.dart` → `orders_screen.dart` | Business rules, repositories, services. |
 | `ui/<feature>/widgets/` | Pieces of the screen only this feature uses. | `<entity>_<piece>.dart` → `order_card.dart` | Business rules, repositories, services. |
-| `ui/core/` | The UI strings, only when the app has [a single language](#internationalization-i18n). | `strings.dart` | Any other file. |
 | `ui/core/theme/` | `ThemeData` and design tokens. | `app_theme.dart` | Widgets. |
 | `ui/core/widgets/` | Widgets two or more features use. | `<name>.dart` → `primary_button.dart` | Anything that knows one feature. |
 | `domain/models/` | Immutable entities and enums the app works with. | `<entity>.dart`, `<entity>_<concept>.dart` → `order.dart`, `order_status.dart` | JSON parsing, Flutter imports. |
@@ -146,7 +144,7 @@ test/
 | `config/` | GetIt registration: one module per feature and the file that calls them all. | `<feature>_module.dart`, `dependencies.dart` → `orders_module.dart` | Logic. |
 | `routing/` | The go_router setup, its redirects, and the route path constants. | `app_router.dart`, `route_paths.dart` | Widgets. |
 | `utils/` | Stateless helpers that know no feature, and the logger setup. | `<name>.dart` → `app_logger.dart` | Business rules, API calls. |
-| `l10n/` | ARB files, one per language, when the app has [several languages](#internationalization-i18n). | `app_<language>.arb` → `app_en.arb` | Code. |
+| `l10n/` | ARB files, one per language, per [Internationalization](#internationalization-i18n). | `app_<language>.arb` → `app_en.arb` | Code. |
 | `test/` | Tests, mirroring the path of the file they cover under `lib/`. | `<file>_test.dart` → `orders_cubit_test.dart` | Production code. |
 
 ## Conventions & coding standards
@@ -211,9 +209,8 @@ enum OrderStatus {
 
 ## Internationalization (i18n)
 
-- **Always ask upfront** on a new Flutter app (or significant sub-app) whether it needs multiple languages — never assume either way.
-- **If yes**: `flutter_localizations` + `intl` with ARB files (`lib/l10n/*.arb`) and `flutter gen-l10n`. Route all user-facing strings through it from day one, even for a single-language initial release.
-- **If no**: plain UI strings are fine, kept out of widget bodies in a single constants file (`ui/core/strings.dart`) per DRY.
+- **Every app is internationalized, even when it ships in a single language**: `flutter_localizations` + `intl` with ARB files (`lib/l10n/*.arb`) and `flutter gen-l10n`. Every user-facing string goes through it from day one — never a string literal in a widget.
+- **Which languages** a new app (or significant sub-app) supports is a question for the developer — never assume it.
 
 ## Responsiveness
 

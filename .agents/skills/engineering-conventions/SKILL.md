@@ -16,7 +16,7 @@ All file lists, task triggers, and day-1 mechanical checks live in [stacks.json]
 ## Workflow 1: Bootstrap a new project
 
 1. **Ask the developer the required per-project questions before generating code** (never assume them):
-   - **Web / Mobile**: which UI language(s) the app supports (and for Flutter, whether multi-language i18n is needed).
+   - **Web / Mobile**: which UI language(s) the app supports.
    - **Backend**: whether it exposes a REST API, and which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC).
    - **Git**: whether to initialize a git repository and (separately) add a remote.
 2. **Run `compose.py compose`** with the project's stacks, pointing at the target project root:
