@@ -20,4 +20,4 @@ How a test is written — the same for every project. *When* a test is mandatory
 
 ## Sources
 
-Record any testing-library API verified against official docs in `docs/SOURCES.md` per [sources-policy](sources-policy.md).
+Verify a testing library's API against its official docs, per [sources-policy](sources-policy.md).

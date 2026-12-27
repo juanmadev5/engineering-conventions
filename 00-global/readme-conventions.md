@@ -11,7 +11,7 @@ Every project has a root `README.md` — the minimum any human (or agent) needs 
 1. **Title + one-line description** — what the project is.
 2. **Stack** — brief bullets (frontend/backend/DB/infra). Just enough to orient without opening the repository — don't duplicate the detail that already lives there.
 3. **Prerequisites** — concrete runtime/SDK, package manager, container runtime, and database versions needed to run the project.
-4. **Getting started** — steps to bring the whole thing up end to end. For a multi-service project, this is `docker compose up` from the root (see [docker](docker.md)). If a service needs its own specific setup beyond that (e.g. a backend service's config-with-secrets template), link to that service's own README instead of inlining the detail here.
+4. **Getting started** — steps to bring the project up. For a multi-service project, this is `docker compose up` from the root, which starts the project's own services; the infrastructure they need must already be running (see [docker](docker.md)). If a service needs its own specific setup beyond that (e.g. a backend service's config-with-secrets template), link to that service's own README instead of inlining the detail here.
 5. **Environment variables / configuration** — what exists and where it's documented (point to `.env.example` or the service's config template), never actual values.
 6. **Available commands** — dev/build/test/lint, per service if the project has more than one.
 7. **Project structure** — only if it isn't obvious at a glance (a 2-level tree is usually enough for a multi-service repo).

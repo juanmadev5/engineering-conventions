@@ -74,7 +74,7 @@ Apply these pragmatically: follow [architecture-principles](architecture-princip
 ## Testing
 
 - Tests **are mandatory** for delicate business logic: money/billing calculations, complex state transitions, permission/authorization logic, concurrency-sensitive code, and anything where a silent bug would corrupt data or show a user someone else's data.
-- For everything else (listing records, editing a name, a CRUD wrapper, glue code), **don't write tests unless the developer asks for them**.
+- For everything else (listing records, editing a name, a CRUD wrapper, glue code), **don't write tests unless the developer asks for them**. The only other tests to write are the ones a convention requires by name (such as a check that two files stay in sync).
 - Structure and mocking policy live in [testing-principles](testing-principles.md).
 
 ## Definition of done

@@ -8,7 +8,8 @@ The policy that's the same for every project. *Where* boundary validation happen
 
 ## Exception handling
 
-- Failures are caught and mapped in **one central place** (the project's global error handler) — never try/catch scattered per endpoint, screen, or component.
+- Unexpected failures are caught and mapped in **one central place** (the project's global error handler) — never try/catch scattered per endpoint, screen, or component.
+- **On client apps, expected failures are handled in two fixed places and nowhere else**: the data/API layer converts raw errors into typed ones, and the unit that holds the screen's state catches those typed errors and exposes them as error state. A view or component only renders that state; it never catches.
 - Domain/application errors are specific types, never a generic exception caught and stringly-typed.
 - Any error surfaced to a caller (API response, exception message reaching a client or log) carries a stable, predictable code (e.g. `ORDER_NOT_FOUND`, never a raw exception message) plus a human-readable message with relevant context (which order, which field) — never a generic "something went wrong".
 - Never surface a raw exception message or stack trace in end-user-facing UI — map it to a stable, human-readable message.

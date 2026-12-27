@@ -25,7 +25,7 @@ Review in this order — earlier passes catch the issues that matter most and ca
 
 ## Security checklist
 
-Before flagging or clearing a change on security grounds, check it against the current **[OWASP Top 10](https://owasp.org/Top10/2025/)** — fetch the page rather than relying on a remembered list, since categories and examples get revised. Record the lookup in `docs/SOURCES.md` if it shaped a finding.
+Before flagging or clearing a change on security grounds, check it against the current **[OWASP Top 10](https://owasp.org/Top10/2025/)** — fetch the page rather than relying on a remembered list, since categories and examples get revised.
 
 At minimum, always check for:
 
