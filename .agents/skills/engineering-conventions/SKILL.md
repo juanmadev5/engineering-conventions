@@ -15,12 +15,11 @@ All file lists, task triggers, and day-1 mechanical checks live in [stacks.json]
 
 ## Workflow 1: Bootstrap a new project
 
-1. **Pick or confirm the stack(s)** using [tech-stack-map](../../../00-global/tech-stack-map.md).
-2. **Ask the developer the required per-project questions before generating code** (never assume them):
+1. **Ask the developer the required per-project questions before generating code** (never assume them):
    - **Web / Mobile**: which UI language(s) the app supports (and for Flutter, whether multi-language i18n is needed).
    - **Backend**: whether it exposes a REST API, and which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC).
    - **Git**: whether to initialize a git repository and (separately) add a remote.
-3. **Run `compose.py compose`** pointing at the target project root:
+2. **Run `compose.py compose`** with the project's stacks, pointing at the target project root:
 
 ```bash
 python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py compose \
@@ -36,13 +35,13 @@ This creates:
 - `CONTRIBUTING.md` — points new contributors at `AGENTS.md` and `docs/conventions/`.
 - `docs/conventions/project.md` — project overlay with per-project answers, real paths, reference features, and the **Day-1 mechanical enforcement checklist**.
 
-4. **Fill in the `<TODO: ...>` placeholders** in `<project-root>/AGENTS.md` and `<project-root>/docs/conventions/project.md`:
+3. **Fill in the `<TODO: ...>` placeholders** in `<project-root>/AGENTS.md` and `<project-root>/docs/conventions/project.md`:
    - Set the project name, real service directories, and exact commands per service (adjust working directories if it's a multi-service monorepo).
    - Record the developer's answers to every per-project question.
    - Leave no rule paraphrased or duplicated from `docs/conventions/base/`.
    - Record any intentional exception under `## Deliberate deviations` in `AGENTS.md` — **never edit files inside `docs/conventions/base/`**.
-5. **Wire up the Day-1 mechanical enforcement checklist** in `docs/conventions/project.md` during initial project scaffolding (linters, `.editorconfig`/Checkstyle rules, lockfiles, `.gitignore`, locale parity test, global error handlers) so tooling catches violations automatically instead of relying on prompt memory. Check off each item as it is verified.
-6. **Verify** the generated conventions:
+4. **Wire up the Day-1 mechanical enforcement checklist** in `docs/conventions/project.md` during initial project scaffolding (linters, `.editorconfig`/Checkstyle rules, lockfiles, `.gitignore`, locale parity test, global error handlers) so tooling catches violations automatically instead of relying on prompt memory. Check off each item as it is verified.
+5. **Verify** the generated conventions:
 
 ```bash
 python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py verify \

@@ -11,7 +11,7 @@ Every note reflects a decision I've actually made and stand behind — never a g
 ## How an agent should use this repository
 
 1. **Give the agent read access to this directory** (or activate the bundled [engineering-conventions](.agents/skills/engineering-conventions/SKILL.md) skill, which works with any agent supporting `SKILL.md` or able to run Python 3).
-2. **During a new project's Spec-Driven Development phase**, confirm (or pick) the stack(s) with [tech-stack-map](00-global/tech-stack-map.md), and ask the developer the per-project questions each stack requires (UI languages, identity provider, REST API, git setup).
+2. **During a new project's Spec-Driven Development phase**, ask the per-project questions each stack requires (UI languages, identity provider, REST API, git setup).
 3. **Compose the project's conventions verbatim — don't paraphrase the rules by hand.** Run [compose.py](.agents/skills/engineering-conventions/scripts/compose.py):
 
 ```bash
@@ -31,7 +31,7 @@ This copies **verbatim** only the layers that project uses (`00-global/`, applic
 
 If reading without the skill, read from most general to most specific — each layer adds to the previous one and never contradicts it:
 
-1. **`00-global/`** — every file listed under `00-global/` in [Structure](#structure) below (skip [responsive-design](00-global/responsive-design.md) for non-UI projects; [tech-stack-map](00-global/tech-stack-map.md) is read once in step 2).
+1. **`00-global/`** — every file listed under `00-global/` in [Structure](#structure) below (skip [responsive-design](00-global/responsive-design.md) for non-UI projects).
 2. **The category's shared notes** (when applicable):
    - **Web**: [architecture](02-web/architecture.md), [web-conventions](02-web/web-conventions.md), [tailwind-css](02-web/tailwind-css.md), [internationalization](02-web/internationalization.md).
    - **Backend**: [architecture](03-backend/architecture.md), [backend-conventions](03-backend/backend-conventions.md), and (for REST APIs) [rest-api-design](03-backend/rest-api-design.md).
@@ -53,7 +53,6 @@ This deliberately replaces an earlier version of this system that used Claude Co
   - [dependency-management](00-global/dependency-management.md)
   - [docker](00-global/docker.md)
   - [readme-conventions](00-global/readme-conventions.md)
-  - [tech-stack-map](00-global/tech-stack-map.md) *(decision map, read once per project)*
 - `01-mobile/` — [flutter](01-mobile/flutter/flutter.md), [jetpack-compose](01-mobile/jetpack-compose/jetpack-compose.md).
 - `02-web/` — shared [architecture](02-web/architecture.md), [web-conventions](02-web/web-conventions.md), [tailwind-css](02-web/tailwind-css.md), [internationalization](02-web/internationalization.md), plus stacks: [angular](02-web/angular/angular.md), [react](02-web/react/react.md).
 - `03-backend/` — shared [architecture](03-backend/architecture.md), [backend-conventions](03-backend/backend-conventions.md), [rest-api-design](03-backend/rest-api-design.md), plus stacks: [aspnet-core](03-backend/aspnet-core/aspnet-core.md), [spring-boot](03-backend/spring-boot/spring-boot.md).
@@ -67,7 +66,7 @@ Each stack folder bundles exactly five stack-specific notes: `<stack>.md`, `test
 - **Frontmatter + cross-links**: each note opens with `--- tags: [...] ---`. Related notes are referenced inline, where actually relevant, via plain relative Markdown links with a display alias — `[git-conventions](00-global/git-conventions.md)` — resolved relative to the file containing the link, so an agent reading raw Markdown can follow the reference with a direct file read, no search needed.
 - **New note, renamed file, or new stack** → update both this README's "Structure" section and [stacks.json](.agents/skills/engineering-conventions/resources/stacks.json).
 - **No empty scaffolding**: don't create a new folder or stub note "for later." A folder/note is added at the moment it has real content — the rule in [architecture-principles](00-global/architecture-principles.md), applied reflexively to itself.
-- **Single source of truth, no duplication.** A rule lives in exactly one layer (`00-global/`, the category shared notes, or the stack folder); if another note needs it, link to it instead of restating it. Global notes never name a stack and carry no language-specific code (except [tech-stack-map](00-global/tech-stack-map.md), whose purpose is picking a stack); category notes never name individual stacks; stack notes link *up* to category/global notes, never sideways to another stack.
+- **Single source of truth, no duplication.** A rule lives in exactly one layer (`00-global/`, the category shared notes, or the stack folder); if another note needs it, link to it instead of restating it. Global notes never name a stack and carry no language-specific code; category notes never name individual stacks; stack notes link *up* to category/global notes, never sideways to another stack.
 
 ### Why the rules are layered
 
