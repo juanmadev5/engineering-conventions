@@ -22,7 +22,7 @@ Applies to **every** web project regardless of framework, building on [architect
     <feature>/          # kebab-case, plural when it names a collection
       views/  components/  <logic>/  services/
       types/  stores/  constants/  utils/
-  shared/               # what two or more features use, plus app-wide pieces
+  shared/               # what no feature owns, plus app-wide pieces
     api/                # shared HTTP client / interceptors and error normalization
     components/         # base inputs, buttons, dialogs and the like
     config/             # the only code that reads environment settings
@@ -64,13 +64,13 @@ Go down the list and stop at the **first** question answered with yes. It decide
 | 4 | Is it how every request is sent or how its errors are read? | `shared/api/` |
 | 5 | Does it read a setting from the environment? | `shared/config/` |
 | 6 | Is it the global error handler/boundary or a fatal error state? | `shared/errors/` |
-| 7 | Do two or more features use it? | `shared/`, in the folder that matches what it is |
+| 7 | Do two or more features use it, and does it belong to no feature's business area? | `shared/`, in the folder that matches what it is |
 | 8 | Is it a whole screen with a route? | `features/<feature>/views/` |
 | 9 | Is it a piece of a screen (it renders UI markup)? | `features/<feature>/components/` |
-| 10 | Does it use framework state/reactivity, decide something, or hold a form? | `features/<feature>/<logic>/` |
-| 11 | Does it call the API? | `features/<feature>/services/`, with its abstraction in `types/` |
-| 12 | Is it only the shape of data? | `features/<feature>/types/` |
-| 13 | Is it state that must survive leaving the screen? | `features/<feature>/stores/` |
+| 10 | Is it state that must survive leaving the screen? | `features/<feature>/stores/` |
+| 11 | Does it use framework state/reactivity, decide something, or hold a form? | `features/<feature>/<logic>/` |
+| 12 | Does it call the API? | `features/<feature>/services/`, with its abstraction in `types/` |
+| 13 | Is it only the shape of data? | `features/<feature>/types/` |
 | 14 | Is it a value that never changes, or a lookup table? | `features/<feature>/constants/` |
 | 15 | Is it a pure function with no state and no framework dependency? | `features/<feature>/utils/` |
 
@@ -78,7 +78,7 @@ If no question gets a yes, ask the developer instead of picking a folder or crea
 
 Cases that look like two places at once:
 
-- **Something of one feature that another starts using** stays in its feature while it is about that business area; it moves to `shared/` when no feature owns it.
+- **Something of one feature that another starts using** stays in its feature while it is about that business area, and the other feature imports it from there; it moves to `shared/` when no feature owns it.
 - **A business rule inside a component** (a condition, a calculation, a conversion before sending) belongs in the feature's `<logic>/`.
 - **A constant used by one file** stays in that file, named.
 

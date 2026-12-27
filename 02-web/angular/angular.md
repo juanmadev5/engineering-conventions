@@ -161,7 +161,7 @@ const errorsByField = validationErrors
 
 ## State management
 
-- **Signals-only**: `signal`/`computed`/`effect` exposed from feature-scoped store services (`features/<feature>/stores/<name>.store.ts`) for shared/global state, `signal`s in facades or components for local state.
+- **Signals-only** (`signal`/`computed`/`effect`): feature-scoped store services (`features/<feature>/stores/<name>.store.ts`) for the state that [web architecture](../architecture.md#where-each-thing-goes) sends to `stores/`, the facade for the state of the screen, and the component for its purely visual state (open, expanded).
 - **No NgRx**.
 
 ## Routing

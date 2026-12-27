@@ -156,8 +156,8 @@ const errorsByField = validationErrors.reduce((accumulated, validationError) => 
 
 ## State management
 
-- **Zustand** for global state — feature-scoped stores (`features/<feature>/stores/<name>.store.ts`). Never Redux.
-- Local component state (`useState`/`useReducer`) for state that doesn't need to be shared across features.
+- **Zustand** for the state that [web architecture](../architecture.md#where-each-thing-goes) sends to `stores/` — feature-scoped stores (`features/<feature>/stores/<name>.store.ts`). Never Redux.
+- `useState`/`useReducer` for the rest: in the feature's hook for the state of the screen, in the component for its purely visual state (open, expanded).
 
 ## Routing
 

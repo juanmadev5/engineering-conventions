@@ -26,5 +26,5 @@ Builds on [responsive-design](../00-global/responsive-design.md):
 ## Color tokens
 
 - Never use Tailwind's raw palette (`blue-500`, `red-600`, `white`, `black`) or ad-hoc hex values directly in markup/components. Every color goes through a **semantic token** — `primary`, `secondary`, `accent`, `success`, `warning`, `danger`, `background`, `surface`, `text`, `text-muted`, `border`, `on-primary`, `on-danger`, `overlay`, etc. (`bg-primary`, `text-danger`).
-- Define semantic tokens once as **CSS custom properties** (e.g. `:root` in the global stylesheet) and wire them into Tailwind with `@theme`.
+- Define each semantic token once, in the `@theme` block of the global stylesheet (`--color-primary: ...`). Dark mode or white-labeling overrides those same variables in that stylesheet, never in a second set of tokens.
 - Name by **role**, not hue: `primary`/`danger`, never `blue`/`red` — rebranding, white-labeling, or dark mode then becomes a single-file token change, never a find-and-replace across components.

@@ -41,11 +41,11 @@ function CustomerScreen({ customer }: { customer: CustomerViewModel }) {
 ```typescript
 // Bad
 enum OrderStatus { Pending, Paid, Shipped }
-localStorage.setItem("order_status", String(order.status));
+localStorage.setItem(ORDER_STATUS_KEY, String(order.status));
 
 // Good
 enum OrderStatus { Pending = "PENDING", Paid = "PAID", Shipped = "SHIPPED" }
-localStorage.setItem("order_status", order.status);
+localStorage.setItem(ORDER_STATUS_KEY, order.status);
 ```
 
 ## Comment format

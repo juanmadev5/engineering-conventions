@@ -39,6 +39,7 @@ Builds on [dependency-management](../00-global/dependency-management.md):
 Builds on [error-handling-principles](../00-global/error-handling-principles.md):
 
 - **Error normalization**: one central HTTP layer (`shared/api/`) catches raw HTTP errors and normalizes them into a common `ApiError` type before they reach feature logic or components.
+- **Where `ApiError` is caught**: in the feature's `<logic>/` unit, which exposes it as error state — never in a view or component.
 - **User-facing translation**: that normalization layer also turns API codes into user-facing text using the app's own translations — never the server's `detail` message. An unknown code falls back to a generic translated message.
 - **Logging**: **loglevel** set up in `shared/logging/` — leveled wrapper (`error`/`warn`/`info`/`debug`) over `console.*`, minimum level configured per environment (`debug`/`info` in development, `warn`/`error` only in production builds).
 - **Correlation ID**: client side of `X-Correlation-Id`, implemented in `shared/api/`.
