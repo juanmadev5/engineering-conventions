@@ -32,11 +32,11 @@ Used on every backend project that exposes a REST API. Read alongside the backen
   - `200 OK` — successful read/update.
   - `201 Created` — successful creation, with a `Location` header pointing at the new resource.
   - `204 No Content` — successful action with nothing to return (e.g. a `DELETE`).
-  - `400 Bad Request` — malformed request, or a request that breaks a business rule.
+  - `400 Bad Request` — malformed request that can't be read (invalid JSON, a value of the wrong type).
   - `401 Unauthorized` / `403 Forbidden` — missing/insufficient auth.
   - `404 Not Found` — resource doesn't exist.
-  - `409 Conflict` — request conflicts with current state (e.g. duplicate creation).
-  - `422 Unprocessable Entity` — well-formed request, semantically invalid (validation errors).
+  - `409 Conflict` — valid request that a business rule rejects (e.g. duplicate creation, cancelling a shipped order, not enough stock).
+  - `422 Unprocessable Entity` — well-formed request whose fields fail validation.
   - `429 Too Many Requests` — rate limit exceeded.
   - `500 Internal Server Error` — unhandled server-side failure.
 - A correct status code makes a custom error-handling protocol on top of HTTP unnecessary.
@@ -62,7 +62,7 @@ Used on every backend project that exposes a REST API. Read alongside the backen
 
 - The path identifies *which* resource. Filtering, sorting, pagination, and any optional criteria go in query parameters, never encoded into the path.
 - Bad: `/orders/status/pending/sortby/date`
-- Good: `/orders?status=pending&sortBy=date`
+- Good: `/orders?status=PENDING&sortBy=date`
 
 ## Pagination and filtering, no exceptions
 
@@ -81,12 +81,12 @@ Used on every backend project that exposes a REST API. Read alongside the backen
   }
   ```
 
-- Filters are query params named after the field they filter (e.g. `GET /orders?status=Active&createdAfter=2026-01-01`), applied server-side *before* pagination — never a single opaque "filter" blob param.
+- Filters are query params named after the field they filter (e.g. `GET /orders?status=PENDING&createdAfter=2026-01-01`), applied server-side *before* pagination — never a single opaque "filter" blob param.
 - The envelope type, default/max page size constants, and query-param names are defined once per project and reused by every paginated endpoint — never redefined per feature, per [engineering-principles](../00-global/engineering-principles.md)'s DRY rule.
 
 ## Request and response bodies
 
-Define a request DTO for the fields clients may submit and a response DTO for each operation that returns resource data. Map these explicitly inside the service, never in the controller. Persistence entities stay internal. For example, `CreateOrderRequest` carries the items and `CreateOrderResponse` exposes the assigned ID, status and total.
+Define a request DTO for the fields clients may submit and one response DTO per resource, shared by every operation that returns it. Map these explicitly inside the service, never in the controller. Persistence entities stay internal. For example, `CreateOrderRequest` carries the items and `OrderResponse` exposes the assigned ID, status and total.
 
 Path and query parameters can stand on their own. A GET by ID needs only the route parameter and a response DTO. A cancellation that takes an ID from the route and returns `204 No Content` needs neither body DTO. Errors use the shared error contract.
 

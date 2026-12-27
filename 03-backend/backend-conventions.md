@@ -16,12 +16,13 @@ Shared conventions for **every** backend project, building on `00-global/` and [
 
 - **Exact dependency versions only** — never version ranges (see [dependency-management](../00-global/dependency-management.md)). Each stack note names its lockfile/manifest mechanism and vulnerability-check command.
 - **Explicit endpoint routes, no exceptions**: every HTTP method attribute/annotation gets an explicit route template/path — never left bare relying only on the class-level route. Route templates in controller attributes/annotations are framework idiom and stay there; route paths built or used anywhere else in code are constants.
-- **Enums**: serialized as `UPPER_SNAKE_CASE` strings on the wire ([rest-api-design](rest-api-design.md)), and stored by name in the database in a column with a `CHECK` constraint.
+- **Enums**: serialized as `UPPER_SNAKE_CASE` strings on the wire ([rest-api-design](rest-api-design.md)), and stored in the database by the constant's name exactly as the code declares it, in a column with a `CHECK` constraint.
 
 ## Authentication & authorization
 
 - Use the framework's built-in authentication/authorization support — never a custom auth scheme.
 - **Which identity provider issues tokens (Keycloak, Auth0, Entra ID, a project's own OIDC server, etc.) is a per-project decision**, not fixed here — point the framework's OIDC/JWT validation at whichever issuer/metadata endpoint the developer specifies.
+- **Where the token travels**: a web client's token goes in a cookie the API sets at login (`httpOnly`, `Secure`, `SameSite=Lax`), never in a response body the browser can read; every other client sends `Authorization: Bearer`. Both go through the same JWT validation. An API that accepts the cookie enables the framework's CSRF protection.
 
 ## Data access & migrations
 
@@ -41,7 +42,7 @@ Shared conventions for **every** backend project, building on `00-global/` and [
 
 ## Validation & request flow
 
-- A rejected request body returns **`422 Unprocessable Entity`** ([rest-api-design](rest-api-design.md)), not `400`.
+- A well-formed request that fails validation returns **`422 Unprocessable Entity`** ([rest-api-design](rest-api-design.md#status-codes-carry-meaning)), not `400`.
 - Per-field validation codes are derived in **one single place** from the rule/constraint that failed — never hand-written per validator or DTO.
 - **No mediator library.** Controllers inject the feature's service directly via constructor injection through its interface.
 - Every operation (a public method of a feature service) runs behind **one cross-cutting logging wrapper** (decorator/aspect) that logs start, outcome, and duration without logging boilerplate in the operation. Requests and responses decide which of their fields are safe to log.

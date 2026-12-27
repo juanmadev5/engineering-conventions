@@ -25,14 +25,14 @@ Stack-specific additions to [code-review](../../00-global/code-review.md) and [b
 ```java
 // Bad
 @GetMapping("/{id}")
-public Customer get(@PathVariable UUID id) {
+public Customer getCustomerById(@PathVariable UUID id) {
     return customerRepository.findById(id).orElseThrow();
 }
 
 // Good
 @GetMapping("/{id}")
-public CustomerResponse get(@PathVariable UUID id) {
-    return customers.get(id);
+public CustomerResponse getCustomerById(@PathVariable UUID id) {
+    return customerService.get(id);
 }
 ```
 

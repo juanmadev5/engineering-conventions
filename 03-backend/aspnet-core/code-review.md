@@ -20,13 +20,12 @@ public async Task<Customer> Get(Guid id) => await _dbContext.Customers.FindAsync
 public Task<CustomerResponse> Get(Guid id) => _customerService.GetAsync(id);
 ```
 
-- Enums persisted or transmitted by integer/ordinal instead of `UPPER_SNAKE_CASE` string names:
+- Enums persisted or transmitted by integer/ordinal instead of as strings ([Enums](aspnet-core.md#conventions--coding-standards)):
 
 ```csharp
 // Bad
-public enum OrderStatus { Pending, Paid, Shipped }
-context.SaveJson(new { status = (int)order.Status });
+order.Property(orderEntity => orderEntity.Status).HasConversion<int>();
 
-// Good — serialized with JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)
-context.SaveJson(new { status = order.Status });
+// Good
+order.Property(orderEntity => orderEntity.Status).HasConversion<string>();
 ```

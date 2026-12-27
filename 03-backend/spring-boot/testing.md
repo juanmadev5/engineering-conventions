@@ -18,16 +18,15 @@ Test method names read as `given_<context>_when_<action>_then_<outcome>`:
 
 ```java
 @Test
-void given_orderHasNoItems_when_processing_then_throwsIllegalStateException() {
+void given_shippedOrder_when_cancelling_then_throwsOrderNotCancellableException() {
     // Given
-    var order = new Order(List.of());
-    var sut = new OrderServiceImpl(repositoryMock);
+    var shippedOrder = new Order(ORDER_ID, OrderStatus.SHIPPED, CANCELLABLE_UNTIL);
 
     // When
-    ThrowingCallable act = () -> sut.processOrder(order);
+    ThrowingCallable act = () -> shippedOrder.cancel(CANCELLABLE_UNTIL);
 
     // Then
-    assertThatThrownBy(act).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(act).isInstanceOf(OrderNotCancellableException.class);
 }
 ```
 

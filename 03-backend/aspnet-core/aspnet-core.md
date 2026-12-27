@@ -132,7 +132,7 @@ Builds on [backend-conventions](../backend-conventions.md#configuration--secrets
 
 - **NuGet & dependencies**: exact versions in `.csproj`; enable `packages.lock.json` in `Directory.Build.props`, restore with `--locked-mode` in the Dockerfile; run vulnerability checks with `dotnet list package --vulnerable`.
 - **JSON**: `camelCase` is the framework default — no per-property `[JsonPropertyName]`; DTO properties stay `PascalCase`.
-- **Enums**: `JsonStringEnumConverter` with `JsonNamingPolicy.SnakeCaseUpper` across API boundaries; stored by name in Postgres with a `CHECK` constraint.
+- **Enums**: `JsonStringEnumConverter` with `JsonNamingPolicy.SnakeCaseUpper` across API boundaries (`PENDING`); stored by name in Postgres with `HasConversion<string>()` (`Pending`) and a `CHECK` constraint.
 - **Action references**: use `nameof()` (`CreatedAtAction(nameof(GetById), ...)`) instead of magic strings; add explicit `Name = "..."` only when using `CreatedAtRoute`/`LinkGenerator`.
 - **Callback/lambda parameters** (LINQ `.Select`/`.Where`/`.GroupBy` chains):
 
@@ -154,29 +154,26 @@ var errors = validationException.Errors
 
 ```csharp
 // Bad
-public async Task<Order> ProcessOrderAsync(Order? order)
+public void Cancel(DateTimeOffset cancelledAt)
 {
-    if (order != null)
+    if (Status == OrderStatus.Pending)
     {
-        if (order.Items.Count > 0)
+        if (cancelledAt <= CancellableUntil)
         {
-            if (order.Status == OrderStatus.Pending)
-            {
-                return await _repository.SaveAsync(order);
-            }
+            Status = OrderStatus.Cancelled;
+            return;
         }
     }
-    throw new InvalidOperationException("Cannot process order");
+    throw new InvalidOperationException("Cannot cancel order");
 }
 
 // Good
-public async Task<Order> ProcessOrderAsync(Order? order)
+public void Cancel(DateTimeOffset cancelledAt)
 {
-    if (order is null) throw new ArgumentNullException(nameof(order));
-    if (order.Items.Count == 0) throw new InvalidOperationException("Order has no items");
-    if (order.Status != OrderStatus.Pending) throw new InvalidOperationException("Order is not pending");
+    if (Status != OrderStatus.Pending) throw new OrderNotCancellableException(Id, Status);
+    if (cancelledAt > CancellableUntil) throw new OrderCancellationExpiredException(Id, CancellableUntil);
 
-    return await _repository.SaveAsync(order);
+    Status = OrderStatus.Cancelled;
 }
 ```
 
@@ -184,7 +181,7 @@ public async Task<Order> ProcessOrderAsync(Order? order)
 
 ## Authentication & authorization
 
-- Built-in `Microsoft.AspNetCore.Authentication.JwtBearer` for token validation and policy-based `[Authorize]`.
+- Built-in `Microsoft.AspNetCore.Authentication.JwtBearer` for token validation and policy-based `[Authorize]`. The web client's cookie ([backend-conventions](../backend-conventions.md#authentication--authorization)) is read in `JwtBearerEvents.OnMessageReceived`, with the built-in antiforgery services for CSRF.
 
 ## API documentation
 
@@ -192,12 +189,12 @@ Builds on [rest-api-design](../rest-api-design.md#documented-via-openapi-no-exce
 
 - **`Microsoft.AspNetCore.OpenApi`** (`AddOpenApi()` / `app.MapOpenApi()`, built into .NET 9+) generates the OpenAPI spec — no Swashbuckle for generation.
 - **Swagger UI** (`Swashbuckle.AspNetCore.SwaggerUI`) at `/swagger`, wired in the same block as `app.MapOpenApi()`: `app.UseSwaggerUI(options => options.SwaggerEndpoint("../openapi/v1.json", "API v1"))`.
-- XML doc comments (`/// <summary>`) on every action (and non-trivial DTO properties), with `<GenerateDocumentationFile>true</GenerateDocumentationFile>` in `.csproj`, plus `[ProducesResponseType]` for every possible status (including `422` whenever the request has a validator):
+- XML doc comments (`/// <summary>`) on every action (and non-trivial DTO properties), with `<GenerateDocumentationFile>true</GenerateDocumentationFile>` and `<NoWarn>$(NoWarn);CS1591</NoWarn>` in `.csproj` (without it, every public member that needs no comment raises a warning), plus `[ProducesResponseType]` for every possible status (including `422` whenever the request has a validator):
 
 ```csharp
 /// <summary>Creates an order placed by the authenticated user.</summary>
 [HttpPost("")]
-[ProducesResponseType(typeof(CreateOrderResponse), StatusCodes.Status201Created)]
+[ProducesResponseType(typeof(OrderResponse), StatusCodes.Status201Created)]
 [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
 [ProducesResponseType(StatusCodes.Status400BadRequest)]
 public async Task<IActionResult> Create(CreateOrderRequest request) { ... }
@@ -244,7 +241,7 @@ private static void ConfigureOrder(EntityTypeBuilder<Order> order)
 ### Repositories & transactions
 
 - An operation never uses `AppDbContext` directly — it calls its feature's repository interface, and the repository executes queries and saves its own writes.
-- When several writes must succeed atomically, one repository method opens a transaction (`await using` + `BeginTransactionAsync(ct)`) and calls `CommitAsync(ct)` only after the last write succeeds (disposing before commit rolls back). When the decision between writes belongs to the operation, pass it as a delegate executed inside the repository's transaction. Reads guarding a write under concurrent requests require concurrency control (a lock or concurrency token).
+- When several writes must succeed atomically, one repository method opens a transaction (`await using` + `BeginTransactionAsync(ct)`) and calls `CommitAsync(ct)` only after the last write succeeds (disposing before commit rolls back). When the decision between writes belongs to the operation, pass it as a delegate executed inside the repository's transaction. A write that belongs to another feature goes in that same delegate, through the other feature's service: both share the request's `AppDbContext`, so a repository method joins the transaction already open and begins one only when there is none. Reads guarding a write under concurrent requests require concurrency control (a lock or concurrency token).
 
 ## Caching
 

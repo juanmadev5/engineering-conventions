@@ -159,24 +159,22 @@ var errorsByField = validationErrors.stream()
 
 ```java
 // Bad
-public Order processOrder(Order order) {
-    if (order != null) {
-        if (!order.getItems().isEmpty()) {
-            if (order.getStatus() == OrderStatus.PENDING) {
-                return repository.save(order);
-            }
+public void cancel(Instant cancelledAt) {
+    if (status == OrderStatus.PENDING) {
+        if (!cancelledAt.isAfter(cancellableUntil)) {
+            status = OrderStatus.CANCELLED;
+            return;
         }
     }
-    throw new IllegalStateException("Cannot process order");
+    throw new IllegalStateException("Cannot cancel order");
 }
 
 // Good
-public Order processOrder(Order order) {
-    if (order == null) throw new IllegalArgumentException("order must not be null");
-    if (order.getItems().isEmpty()) throw new IllegalStateException("Order has no items");
-    if (order.getStatus() != OrderStatus.PENDING) throw new IllegalStateException("Order is not pending");
+public void cancel(Instant cancelledAt) {
+    if (status != OrderStatus.PENDING) throw new OrderNotCancellableException(id, status);
+    if (cancelledAt.isAfter(cancellableUntil)) throw new OrderCancellationExpiredException(id, cancellableUntil);
 
-    return repository.save(order);
+    status = OrderStatus.CANCELLED;
 }
 ```
 
@@ -221,7 +219,7 @@ public class OrderServiceImpl implements OrderService {
 
 ## Authentication & authorization
 
-- **Spring Security** for the filter chain, method security (`@PreAuthorize`), CORS, and OAuth2 Resource Server (JWT/opaque bearer token validation against the project's OIDC issuer).
+- **Spring Security** for the filter chain, method security (`@PreAuthorize`), CORS, and OAuth2 Resource Server (JWT validation against the project's OIDC issuer). The web client's cookie ([backend-conventions](../backend-conventions.md#authentication--authorization)) is read by a `BearerTokenResolver` in `security/`, with Spring Security's CSRF protection enabled.
 
 ## API documentation
 
@@ -233,11 +231,11 @@ Builds on [rest-api-design](../rest-api-design.md#documented-via-openapi-no-exce
 ```java
 @Operation(summary = "Creates an order placed by the authenticated user.")
 @ApiResponse(responseCode = "201", description = "Order created",
-    content = @Content(schema = @Schema(implementation = CreateOrderResponse.class)))
+    content = @Content(schema = @Schema(implementation = OrderResponse.class)))
 @ApiResponse(responseCode = "422", description = "Validation failed")
 @ApiResponse(responseCode = "400", description = "Invalid request")
 @PostMapping("")
-public ResponseEntity<CreateOrderResponse> create(@Valid @RequestBody CreateOrderRequest request) { ... }
+public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) { ... }
 ```
 
 ## API versioning & pagination

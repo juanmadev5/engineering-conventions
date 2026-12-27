@@ -18,17 +18,16 @@ Test method names read as `Given_<context>_When_<action>_Then_<outcome>`:
 
 ```csharp
 [Fact]
-public async Task Given_OrderHasNoItems_When_Processing_Then_ThrowsInvalidOperationException()
+public void Given_ShippedOrder_When_Cancelling_Then_ThrowsOrderNotCancellableException()
 {
     // Given
-    var order = new Order(items: []);
-    var sut = new OrderService(_repositoryMock.Object);
+    var shippedOrder = new Order(OrderId, OrderStatus.Shipped, CancellableUntil);
 
     // When
-    var act = () => sut.ProcessOrderAsync(order);
+    var act = () => shippedOrder.Cancel(CancellableUntil);
 
     // Then
-    await Assert.ThrowsAsync<InvalidOperationException>(act);
+    Assert.Throws<OrderNotCancellableException>(act);
 }
 ```
 
