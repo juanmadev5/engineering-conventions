@@ -68,7 +68,7 @@ Used on every backend project that exposes a REST API. Read alongside the backen
 
 **Every endpoint that returns a collection must be paginated. No exceptions** — a list that "currently" returns few items is still a list, and unpaginated collections are a scaling and abuse liability from day one, not something to retrofit later.
 
-- Query params: `page` (1-based, default `1`) and `pageSize` (project-defined default and hard max — e.g. default `20`, max `100` — never unbounded; a client can't request `pageSize=999999`).
+- Query params: `page` (1-based, default `1`) and `pageSize` (default `20`, hard max `100`, in every project — never unbounded; a client can't request `pageSize=999999`).
 - Paginated responses are always wrapped in an envelope, never a bare array, so metadata travels with the data — the same shape across every stack in this repository, regardless of backend:
 
   ```json
@@ -81,12 +81,12 @@ Used on every backend project that exposes a REST API. Read alongside the backen
   }
   ```
 
-- Filters are query params named after the field they filter (e.g. `GET /orders?status=Active&createdAfter=2026-01-01`), applied server-side *before* pagination — never a single opaque "filter" blob param unless the filtering surface is genuinely generic/dynamic enough to need one.
+- Filters are query params named after the field they filter (e.g. `GET /orders?status=Active&createdAfter=2026-01-01`), applied server-side *before* pagination — never a single opaque "filter" blob param.
 - The envelope type, default/max page size constants, and query-param names are defined once per project and reused by every paginated endpoint — never redefined per feature, per [engineering-principles](../00-global/engineering-principles.md)'s DRY rule.
 
 ## Request and response bodies
 
-Define a request DTO for the fields clients may submit and a response DTO for each operation that returns resource data. Map these explicitly at the HTTP boundary or inside the operation. Persistence entities stay internal. For example, `CreateOrderRequest` carries the items and `CreateOrderResponse` exposes the assigned ID, status and total.
+Define a request DTO for the fields clients may submit and a response DTO for each operation that returns resource data. Map these explicitly inside the service, never in the controller. Persistence entities stay internal. For example, `CreateOrderRequest` carries the items and `CreateOrderResponse` exposes the assigned ID, status and total.
 
 Path and query parameters can stand on their own. A GET by ID needs only the route parameter and a response DTO. A cancellation that takes an ID from the route and returns `204 No Content` needs neither body DTO. Errors use the shared error contract.
 
@@ -113,4 +113,4 @@ Path and query parameters can stand on their own. A GET by ID needs only the rou
 - `camelCase` everywhere on the wire — request body fields, response body fields, and query parameter names alike, on every endpoint, no exceptions. Never `snake_case` or a mix of the two.
 - Enums travel as `UPPER_SNAKE_CASE` strings.
 - One date/time format (ISO 8601, UTC) across every endpoint.
-- One response envelope shape (or deliberately none) applied consistently — a client that has learned one endpoint should be able to guess the shape of every other one.
+- Paginated collections use the envelope above; a single resource is returned without one, on every endpoint — a client that has learned one endpoint should be able to guess the shape of every other one.

@@ -30,6 +30,10 @@ Curated official docs for React. Rules for sources: [sources-policy](../../00-gl
 - Routing configuration: <https://reactrouter.com/start/framework/routing>
 - Data loading with loaders: <https://reactrouter.com/start/framework/data-loading>
 
+## axios
+
+- Docs: <https://axios.rest/>
+
 ## React Hook Form
 
 - Get Started: <https://react-hook-form.com/get-started>

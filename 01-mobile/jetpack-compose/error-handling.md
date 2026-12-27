@@ -20,7 +20,7 @@ Stack-specific mechanisms building on [error-handling-principles](../../00-globa
 ## Logging
 
 - **Timber** for all logging (never raw `android.util.Log`), auto-deriving tags from the calling class.
-- Plant a release `Timber.Tree` that no-ops `d`/`v`/`i` so only `w`/`e` ship (adjust per project if `i` is needed for release diagnostics).
+- Plant a release `Timber.Tree` that no-ops `d`/`v`/`i` so only `w`/`e` ship.
 
 ## Correlation ID
 

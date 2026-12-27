@@ -4,7 +4,7 @@ tags: [backend, spring-boot, java, maven]
 
 # Spring Boot
 
-Default Java backend. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
+Spring Boot + Java backend stack. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
 
 ## Build tool
 
@@ -13,15 +13,12 @@ Default Java backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`features/<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
+Follows [backend architecture](../architecture.md) in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase`. This is the complete tree, read per [folder discipline](../../00-global/architecture-principles.md#folder-discipline):
 
 ```text
 pom.xml
 src/main/java/com/example/api/
   ApiApplication.java
-  configuration/
-  security/
-  infrastructure/
   features/
     orders/
       controller/
@@ -29,22 +26,98 @@ src/main/java/com/example/api/
       service/
         OrderService.java
         OrderServiceImpl.java
+        PaymentGateway.java
       repository/
         OrderRepository.java
+        OrderSpecifications.java
       domain/
         Order.java
         OrderStatus.java
+        OrderNotCancellableException.java
       dto/
         CreateOrderRequest.java
         OrderResponse.java
-src/main/resources/db/migration/
+  configuration/
+    PaymentProperties.java
+  composition/
+    ClockConfiguration.java
+    OpenApiConfiguration.java
+  scheduling/
+    ExpireOrdersJob.java
+  health/
+    PaymentHealthIndicator.java
+  errorhandling/
+    GlobalExceptionHandler.java
+    ErrorCode.java
+  security/
+    SecurityConfiguration.java
+    CurrentUser.java
+  infrastructure/
+    payments/
+      HttpPaymentGateway.java
+  persistence/
+    BaseEntity.java
+  validation/
+    PhoneNumber.java
+    PhoneNumberValidator.java
+  logging/
+    CorrelationIdFilter.java
+    OperationLoggingAspect.java
+  utils/
+    TextNormalizer.java
+  shared/
+    pagination/
+      PageResponse.java
+src/main/resources/
+  application.yml
+  db/migration/
+    V001__schema.sql
 src/test/java/com/example/api/
-  features/orders/OrderTest.java
+  features/orders/
+    OrderTest.java
+    OrderRepositoryIntegrationTest.java
   e2e/
+    OrdersE2ETest.java
 ```
 
-- **`ApiApplication` only bootstraps**: bean wiring lives in `@Configuration` classes.
-- **Feature service**: the `OrderService` interface declares the operations (`create`, `cancel`, `list`) and the `@Service` class `OrderServiceImpl` implements it.
+### Packages of a feature
+
+What each layer must never contain is in [backend architecture](../architecture.md#feature-first-layout).
+
+| Package | Files that go in it | Name pattern → example |
+| --- | --- | --- |
+| `controller/` | `@RestController` classes with the mappings, `@PreAuthorize` and OpenAPI annotations. Each method delegates to the feature's service. | `<Feature>Controller.java` → `OrdersController.java` |
+| `service/` | The service interface, with one method per operation, and the `@Service` class that implements it, each in its own file. | `<Entity>Service.java`, `<Entity>ServiceImpl.java` → `OrderService.java`, `OrderServiceImpl.java` |
+| `service/` | The interface of an external system the feature needs. Its implementation goes in `infrastructure/<area>/`. | `<Capability>.java` → `PaymentGateway.java` |
+| `repository/` | The Spring Data interface extending `JpaRepository`. There is no implementation class. | `<Entity>Repository.java` → `OrderRepository.java` |
+| `repository/` | `Specification`s for the filters of a list. | `<Entity>Specifications.java` → `OrderSpecifications.java` |
+| `domain/` | `@Entity` classes with their business rules, in plain Java without [Lombok](#lombok). | `<Entity>.java` → `Order.java` |
+| `domain/` | Enums and value types. | `<Entity><Concept>.java` → `OrderStatus.java` |
+| `domain/` | Exceptions raised by the feature's rules. | `<Problem>Exception.java` → `OrderNotCancellableException.java` |
+| `dto/` | `record`s with what the client sends, one per operation that has a body or filters, carrying their Bean Validation annotations. | `<Operation><Entity>Request.java` → `CreateOrderRequest.java` |
+| `dto/` | `record`s with what the API returns, including their `from` mapper. | `<Entity>Response.java` → `OrderResponse.java` |
+
+### Packages outside the features
+
+| Package | Files that go in it | Example |
+| --- | --- | --- |
+| `configuration/` | One `@ConfigurationProperties` record per group of settings, with its prefix as a constant. No `@Bean` methods. | `PaymentProperties.java` |
+| `composition/` | `@Configuration` classes that declare `@Bean`s, one per area. | `ClockConfiguration.java`, `OpenApiConfiguration.java` |
+| `scheduling/` | Classes with `@Scheduled` methods that call a feature's service. | `ExpireOrdersJob.java` |
+| `health/` | `HealthIndicator` classes, one per dependency Spring Boot does not already check. | `PaymentHealthIndicator.java` |
+| `errorhandling/` | The `@RestControllerAdvice` and the stable error codes. | `GlobalExceptionHandler.java`, `ErrorCode.java` |
+| `security/` | The Spring Security filter chain and access to the authenticated user. | `SecurityConfiguration.java`, `CurrentUser.java` |
+| `infrastructure/<area>/` | Clients of external systems and wrappers of technical libraries, implementing an interface owned by a feature or by `shared/`. | `payments/HttpPaymentGateway.java` |
+| `persistence/` | Base entities, `AttributeConverter`s and naming strategies. No feature repositories or entities. | `BaseEntity.java` |
+| `validation/` | Custom constraints any feature can use: the annotation and its `ConstraintValidator`. | `PhoneNumber.java`, `PhoneNumberValidator.java` |
+| `logging/` | Correlation ID filter and the operation logging `@Aspect`. | `CorrelationIdFilter.java`, `OperationLoggingAspect.java` |
+| `utils/` | Stateless helpers that know no feature. | `TextNormalizer.java` |
+| `shared/` | Contracts several features use and none owns. | `pagination/PageResponse.java` |
+| `src/main/resources/` | `application.yml` and, in `db/migration/`, the Flyway SQL scripts. | `V001__schema.sql` |
+| `src/test/java/` | Tests by feature, with the suffixes described in [testing](testing.md#test-types--mechanics); end-to-end tests in `e2e/`. | `features/orders/OrderTest.java` |
+
+- **`ApiApplication` only bootstraps**: bean wiring lives in the `@Configuration` classes of `composition/`.
+- **Method names of a service** say what the operation does: `create`, `cancel`, `list`.
 
 ### Stack-specific additions to "Adding something new"
 
@@ -64,7 +137,7 @@ Builds on [backend-conventions](../backend-conventions.md#configuration--secrets
 - **Maven & dependencies**: exact versions in `pom.xml` (inherited from the Spring Boot parent where managed — never version ranges); verify resolved tree with `mvn dependency:tree` and audit vulnerabilities with `mvn org.owasp:dependency-check:check`.
 - **JSON**: `camelCase` is Jackson's default — no custom naming strategy or per-field `@JsonProperty`.
 - **Enums**: Jackson serializes by `Enum.name()` (`UPPER_SNAKE_CASE` by Java convention) — never override to ordinal; persist with `@Enumerated(EnumType.STRING)` and a Postgres `CHECK` constraint.
-- **Controller methods & URIs**: match controller method names to what they do (`getCustomerById`, not `get2`/`handle`). Build `Location` URIs via `ServletUriComponentsBuilder` or a named route helper, never hand-concatenated strings.
+- **Controller methods & URIs**: match controller method names to what they do (`getCustomerById`, not `get2`/`handle`). Build `Location` URIs via `ServletUriComponentsBuilder`, never hand-concatenated strings.
 - **Lombok**: every project includes it (`org.projectlombok:lombok`, `optional`, version managed by the Spring Boot parent, `<proc>full</proc>` in `maven-compiler-plugin`), used per [Lombok](#lombok).
 - **Callback/lambda parameters** (Stream `.map`/`.filter`/`.collect` pipelines):
 
@@ -179,15 +252,15 @@ Mandatory before considering any task done ([engineering-principles](../../00-gl
 - Enable Checkstyle's `UnusedImports` and `PackageDeclaration` (package matches directory) checks, and enforce the [Lombok](#lombok) rules with `IllegalImport`: `org.slf4j.Logger`/`LoggerFactory` everywhere, and `lombok` under `domain/`.
 - `mvn compile` — zero new compiler warnings.
 - `mvn checkstyle:check` (`maven-checkstyle-plugin`) — style/convention enforcement; must pass clean.
-- Optional for large projects: **SpotBugs** or **PMD** as Maven plugins (in addition to, never replacing, the commands above).
+- **SpotBugs** and **PMD** only when the developer asks for them, in addition to the commands above.
 
 ## Data access & migrations
 
 Builds on [backend-conventions](../backend-conventions.md#data-access--migrations):
 
 - **Spring Data JPA** (`JpaRepository` owned by each feature; operations never use `EntityManager` directly) with Hibernate.
-- Direct JPA annotations (`@Entity`, `@Table`, `@Column`) on entity classes are the idiomatic default; configure a `PhysicalNamingStrategy` (`spring.jpa.hibernate.naming.physical-strategy`) for Postgres `snake_case` instead of annotating every column.
-- `spring.jpa.hibernate.ddl-auto` is always `validate` (or `none`) in every environment, including local dev.
+- Direct JPA annotations (`@Entity`, `@Table`, `@Column`) go on the entity classes; configure a `PhysicalNamingStrategy` (`spring.jpa.hibernate.naming.physical-strategy`) for Postgres `snake_case` instead of annotating every column.
+- `spring.jpa.hibernate.ddl-auto` is always `validate` in every environment, including local dev.
 - **Flyway** (`flyway-core` + `org.flywaydb:flyway-database-postgresql`) for SQL migrations:
   - Scripts live in `src/main/resources/db/migration/` named `V001__schema.sql`, `V002__performance_indexes.sql`, zero-padded and strictly sequential.
   - Spring Boot auto-configures Flyway at startup, gated behind `spring.flyway.enabled`. Flyway handles multi-replica concurrency locking via `flyway_schema_history`.
@@ -199,13 +272,13 @@ Builds on [backend-conventions](../backend-conventions.md#data-access--migration
 ## Validation
 
 - **Bean Validation** (`jakarta.validation.constraints` directly on request DTOs + `@Valid` on controller parameters, via `spring-boot-starter-validation`) — idiomatic for Spring Boot; do not fight the framework with a forced separate validator layer.
-- For cross-field checks or rules needing a repository lookup, use a custom `@Constraint`/`ConstraintValidator` or a dedicated service method invoked before the write.
+- A check that compares fields of the same request is a custom `@Constraint` with its `ConstraintValidator`. A check that needs the database is made in the service before the write — a `ConstraintValidator` never touches a repository.
 - `@RestControllerAdvice` maps `MethodArgumentNotValidException` to `422` (not Spring's default `400`).
 
 ## Service transactions
 
 - Annotate public write methods on services with `@Transactional` (e.g. `OrderServiceImpl.create()`). With default propagation, all repositories participate in the transaction; unchecked exceptions and `Error` trigger rollback (specify `rollbackFor` for checked exceptions).
-- Annotate query-only methods (or query-only service classes) with `@Transactional(readOnly = true)` to pass the read-only hint to the persistence provider.
+- Annotate query-only methods with `@Transactional(readOnly = true)` to pass the read-only hint to the persistence provider.
 
 ## Request flow
 

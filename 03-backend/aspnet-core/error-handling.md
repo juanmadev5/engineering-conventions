@@ -8,7 +8,7 @@ Stack-specific mechanisms building on [error-handling-principles](../../00-globa
 
 ## Exception handling
 
-- **Mandatory**: a single **`IExceptionHandler`** implementation (or one per exception category if cleaner), registered via `AddExceptionHandler<T>()` + `app.UseExceptionHandler()`.
+- **Mandatory**: a single **`IExceptionHandler`** implementation, registered via `AddExceptionHandler<T>()` + `app.UseExceptionHandler()`.
 - Map to RFC 7807 **`ProblemDetails`** (`AddProblemDetails()`, `Results.Problem(...)`), attaching the stable codes required by [rest-api-design](../rest-api-design.md#consistent-error-responses) as `ProblemDetails` extension members.
 
 ## Logging

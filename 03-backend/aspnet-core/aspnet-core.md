@@ -4,21 +4,17 @@ tags: [backend, aspnet-core, dotnet, csharp]
 
 # ASP.NET Core
 
-Default .NET backend. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
+ASP.NET Core + C# backend stack. Builds on `00-global/`, [backend architecture](../architecture.md), [backend-conventions](../backend-conventions.md), and (for REST APIs) [rest-api-design](../rest-api-design.md).
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase` (`Features/<Feature>/`, `Configuration/`, `Composition/`, `Scheduling/`, `HealthChecks/`, `ErrorHandling/`, `Security/`, `Infrastructure/<Area>/`, `Persistence/`, `Validation/`, `Logging/`, `Utils/`, `Shared/`), and inside a feature the layer folders are `Controllers/`, `Services/`, `Repositories/`, `Domain/`, `Dtos/` and `Validators/`:
+Follows [backend architecture](../architecture.md) in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase`. This is the complete tree, read per [folder discipline](../../00-global/architecture-principles.md#folder-discipline):
 
 ```text
 api/
   src/
     Api.csproj
     Program.cs
-    Configuration/
-    Security/
-    Infrastructure/
-    Persistence/AppDbContext.cs
     Features/
       Orders/
         Controllers/
@@ -26,26 +22,97 @@ api/
         Services/
           IOrderService.cs
           OrderService.cs
+          IPaymentGateway.cs
         Repositories/
           IOrderRepository.cs
           OrderRepository.cs
         Domain/
           Order.cs
           OrderStatus.cs
+          OrderNotCancellableException.cs
         Dtos/
           CreateOrderRequest.cs
           OrderResponse.cs
         Validators/
           CreateOrderRequestValidator.cs
+    Configuration/
+      PaymentOptions.cs
+    Composition/
+      OrdersRegistration.cs
+      AuthenticationRegistration.cs
+    Scheduling/
+      ExpireOrdersJob.cs
+    HealthChecks/
+      RedisHealthCheck.cs
+    ErrorHandling/
+      GlobalExceptionHandler.cs
+      ErrorCodes.cs
+    Security/
+      AuthorizationPolicies.cs
+      CurrentUser.cs
+    Infrastructure/
+      Payments/
+        HttpPaymentGateway.cs
+    Persistence/
+      AppDbContext.cs
+      DatabaseMigrator.cs
+    Validation/
+      ValidationFilter.cs
+    Logging/
+      CorrelationIdMiddleware.cs
+      OperationLoggingProxy.cs
+    Utils/
+      TextNormalizer.cs
+    Shared/
+      Pagination/
+        PageRequest.cs
+        PagedResponse.cs
   db/migration/
+    V001__schema.sql
   tests/
     Api.UnitTests/Features/Orders/OrderTests.cs
-    Infrastructure.IntegrationTests/
-    Api.E2ETests/
+    Infrastructure.IntegrationTests/Features/Orders/OrderRepositoryTests.cs
+    Api.E2ETests/OrdersTests.cs
 ```
 
-- **`Program.cs` only composes**: reads top to bottom as the list of registrations and middleware order; registration details live in extension methods.
-- **Feature service**: the `IOrderService` interface declares the operations (`CreateAsync`, `CancelAsync`, `ListAsync`) and the `OrderService` class implements it, each in its own file.
+### Folders of a feature
+
+What each layer must never contain is in [backend architecture](../architecture.md#feature-first-layout).
+
+| Folder | Files that go in it | Name pattern → example |
+| --- | --- | --- |
+| `Controllers/` | `[ApiController]` classes inheriting `ControllerBase`, with the routes, `[Authorize]` and OpenAPI attributes. Each action delegates to the feature's service. | `<Feature>Controller.cs` → `OrdersController.cs` |
+| `Services/` | The service interface, with one method per operation, and the class that implements it, each in its own file. | `I<Entity>Service.cs`, `<Entity>Service.cs` → `IOrderService.cs`, `OrderService.cs` |
+| `Services/` | The interface of an external system the feature needs. Its implementation goes in `Infrastructure/<Area>/`. | `I<Capability>.cs` → `IPaymentGateway.cs` |
+| `Repositories/` | The repository interface and its EF Core class. This class is the only code of the feature that uses `AppDbContext`. | `I<Entity>Repository.cs`, `<Entity>Repository.cs` → `IOrderRepository.cs`, `OrderRepository.cs` |
+| `Domain/` | Entities with their business rules. | `<Entity>.cs` → `Order.cs` |
+| `Domain/` | Enums and value types. | `<Entity><Concept>.cs` → `OrderStatus.cs` |
+| `Domain/` | Exceptions raised by the feature's rules. | `<Problem>Exception.cs` → `OrderNotCancellableException.cs` |
+| `Dtos/` | `record`s with what the client sends, one per operation that has a body or filters. | `<Operation><Entity>Request.cs` → `CreateOrderRequest.cs` |
+| `Dtos/` | `record`s with what the API returns, including their `From` mapper. | `<Entity>Response.cs` → `OrderResponse.cs` |
+| `Validators/` | FluentValidation `AbstractValidator<T>` classes, one per request. Only the shape of the request is checked here; business rules go in `Domain/`. | `<Request>Validator.cs` → `CreateOrderRequestValidator.cs` |
+
+### Folders outside the features
+
+| Folder | Files that go in it | Example |
+| --- | --- | --- |
+| `Configuration/` | One Options class per section of `appsettings.json`, with the section name as a constant, and its binding. | `PaymentOptions.cs` |
+| `Composition/` | Extension methods over `IServiceCollection` or `WebApplication` that `Program.cs` calls: one file per feature or area it registers. | `OrdersRegistration.cs` |
+| `Scheduling/` | `BackgroundService` classes that run on a timer and call a feature's service. | `ExpireOrdersJob.cs` |
+| `HealthChecks/` | `IHealthCheck` classes, one per dependency. | `RedisHealthCheck.cs` |
+| `ErrorHandling/` | The `IExceptionHandler` and the stable error codes. | `GlobalExceptionHandler.cs`, `ErrorCodes.cs` |
+| `Security/` | Authorization policies and access to the authenticated user. | `AuthorizationPolicies.cs`, `CurrentUser.cs` |
+| `Infrastructure/<Area>/` | Clients of external systems and wrappers of technical libraries, implementing an interface owned by a feature or by `Shared/`. | `Payments/HttpPaymentGateway.cs` |
+| `Persistence/` | `AppDbContext` with every entity mapping, and the DbUp runner. No feature repositories. | `AppDbContext.cs`, `DatabaseMigrator.cs` |
+| `Validation/` | The action filter that runs the validators, and the single place that derives validation codes. No validators of a feature. | `ValidationFilter.cs` |
+| `Logging/` | Correlation ID middleware, the `DispatchProxy` logging decorator, and the Serilog setup. | `CorrelationIdMiddleware.cs`, `OperationLoggingProxy.cs` |
+| `Utils/` | Stateless helpers that know no feature. | `TextNormalizer.cs` |
+| `Shared/` | Contracts several features use and none owns. | `Pagination/PagedResponse.cs` |
+| `db/migration/` | DbUp SQL scripts. | `V001__schema.sql` |
+| `tests/` | The three test projects described in [testing](testing.md#test-projects--mechanics). | `Api.UnitTests/Features/Orders/OrderTests.cs` |
+
+- **`Program.cs` only composes**: reads top to bottom as the list of registrations and middleware order; registration details live in the extension methods of `Composition/`.
+- **Method names of a service** say what the operation does: `CreateAsync`, `CancelAsync`, `ListAsync`.
 
 ### Stack-specific additions to "Adding something new"
 
@@ -148,7 +215,7 @@ Mandatory before considering any task done ([engineering-principles](../../00-gl
 - Configure `IDE0005` (unused `using`) and `IDE0130` (namespace matches folder) as warnings in `.editorconfig` with `EnforceCodeStyleInBuild`.
 - `dotnet build` — Roslyn analyzers (`Microsoft.CodeAnalysis.NetAnalyzers`) run on every build; zero new warnings.
 - `dotnet format --verify-no-changes` — verifies `.editorconfig`/style compliance without modifying files.
-- Optional for large projects: `Roslynator` or `SonarAnalyzer.CSharp` (in addition to, never replacing, the commands above).
+- `Roslynator` and `SonarAnalyzer.CSharp` only when the developer asks for them, in addition to the commands above.
 
 ## Data access & migrations
 

@@ -8,7 +8,8 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 ## Stack
 
-- **`flutter_test`** for unit and widget tests, **mocktail** for mocking, **`bloc_test`** for testing Bloc/Cubit state transitions instead of driving them manually through mocktail alone.
+- **`flutter_test`** for unit and widget tests, **mocktail** for mocking, **`bloc_test`** for testing Cubit state transitions instead of driving them manually through mocktail alone.
+- Run them with `flutter test`.
 
 ## Structure — Given-When-Then
 
@@ -32,9 +33,9 @@ group('given an order with no items', () {
 });
 ```
 
-- For Bloc/Cubit, `bloc_test`'s own `blocTest(...)` already expresses Given-When-Then structurally (`build`/`seed` = Given, `act` = When, `expect` = Then) — use its built-in shape rather than nesting `group`/`test` manually for state-transition tests.
+- For Cubit, `bloc_test`'s own `blocTest(...)` already expresses Given-When-Then structurally (`build`/`seed` = Given, `act` = When, `expect` = Then) — use its built-in shape rather than nesting `group`/`test` manually for state-transition tests.
 
 ## Mocking
 
 - Dependencies arrive via constructor/GetIt injection.
-- Widget tests use `pumpWidget` with mocked ViewModels (Bloc/Cubit) provided via `BlocProvider`; the Bloc/Cubit's state logic has its own unit test.
+- Widget tests use `pumpWidget` with mocked ViewModels (Cubit) provided via `BlocProvider`; the Cubit's state logic has its own unit test.

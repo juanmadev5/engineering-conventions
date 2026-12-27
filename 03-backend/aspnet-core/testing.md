@@ -10,6 +10,7 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 - **xUnit v3** as the test runner, **Moq** for mocking, and xUnit's built-in `Assert` (no separate assertion library — FluentAssertions v8+ requires a commercial license, violating [dependency-management](../../00-global/dependency-management.md)).
 - **Testcontainers** (`Testcontainers.PostgreSql`, `Testcontainers.Redis`), shared within a test class via `IClassFixture`.
+- Run them with `dotnet test`.
 
 ## Structure — Given-When-Then
 

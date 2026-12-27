@@ -20,7 +20,7 @@ Shared conventions for **every** backend project, building on `00-global/` and [
 
 ## Authentication & authorization
 
-- Use the framework's built-in authentication/authorization support — never a custom auth scheme without a specific reason.
+- Use the framework's built-in authentication/authorization support — never a custom auth scheme.
 - **Which identity provider issues tokens (Keycloak, Auth0, Entra ID, a project's own OIDC server, etc.) is a per-project decision**, not fixed here — point the framework's OIDC/JWT validation at whichever issuer/metadata endpoint the developer specifies.
 
 ## Data access & migrations
@@ -86,4 +86,4 @@ Adds to [code-review](../00-global/code-review.md):
 
 Consult alongside the stack's own `sources.md` ([sources-policy](../00-global/sources-policy.md)):
 
-- **RFC 7807** — Problem Details for HTTP APIs (note: obsoleted by RFC 9457, worth checking if the newer RFC should be adopted instead): <https://www.rfc-editor.org/rfc/rfc7807>
+- **RFC 7807** — Problem Details for HTTP APIs: <https://www.rfc-editor.org/rfc/rfc7807>

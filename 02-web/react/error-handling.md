@@ -8,7 +8,7 @@ Stack-specific mechanisms building on [error-handling-principles](../../00-globa
 
 ## Exception handling & correlation ID
 
-- A single shared API client wrapper in `shared/api/` (`axios` instance with a response interceptor, or a `fetch` wrapper) catches raw `AxiosError`/`Response` failures, normalizes them into `ApiError` (with translated user-facing messages), and implements the client side of `X-Correlation-Id`. Feature hooks/components consume `ApiError`, never raw transport errors.
+- A single shared API client wrapper in `shared/api/` (one **`axios`** instance with a response interceptor, never `fetch`) catches raw `AxiosError` failures, normalizes them into `ApiError` (with translated user-facing messages), and implements the client side of `X-Correlation-Id`. Feature hooks/components consume `ApiError`, never raw transport errors.
 
 ## Global error boundary
 

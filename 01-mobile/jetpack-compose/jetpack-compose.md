@@ -14,8 +14,8 @@ Default architecture for every Jetpack Compose project, per [Android's official 
 UI (Composable + ViewModel) → Domain (UseCase, optional) → Data (Repository + DataSource)
 ```
 
-- **UI layer** — Composable + `ViewModel`. Composables are pure functions of state: no business logic, no direct data access; render UI state and forward user events upward. One `ViewModel` per screen (or cohesive feature) owns UI state as a single immutable `StateFlow`/`State` (never multiple loosely-related mutable fields) and must be unit-testable without Compose.
-- **Domain layer** *(optional)* — `UseCase`/Interactor classes. Add one only when logic is genuinely complex, reused across multiple ViewModels, or combines multiple repositories; otherwise a ViewModel calls a Repository directly.
+- **UI layer** — Composable + `ViewModel`. Composables are pure functions of state: no business logic, no direct data access; render UI state and forward user events upward. One `ViewModel` per screen owns UI state as a single immutable `StateFlow`/`State` (never multiple loosely-related mutable fields) and must be unit-testable without Compose.
+- **Domain layer** *(optional)* — `UseCase`/Interactor classes. Add one only when two or more ViewModels use the same logic, or when the logic combines two or more repositories. In every other case the ViewModel calls the Repository directly.
 - **Data layer** — `Repository` + `DataSource`. A Repository is the single source of truth for one data type (centralizes mutations, resolves conflicts, abstracts sources). A DataSource wraps exactly one external source (Retrofit endpoint, Room DAO, DataStore) with no business logic. UI and Domain depend on Repositories' interfaces only, never on a DataSource or Android/Compose framework classes.
 - **Unidirectional Data Flow (UDF)**: state flows down (`Repository → ViewModel → Composable`), events flow up (`Composable → ViewModel → Repository`).
 - **Single Source of Truth (SSOT)**: every data type has exactly one owner allowed to mutate it — a Repository (or its database for offline-first data) for app data, a ViewModel for pure UI state.
@@ -57,16 +57,105 @@ class UserProfileViewModel(
 
 ## Project structure
 
-Packaged per feature. Only create folders (including a feature's `domain/`) once they have a file:
+Packaged per feature. This is the complete tree, read per [folder discipline](../../00-global/architecture-principles.md#folder-discipline):
 
 ```text
-app/
-  core/                 # shared utilities, DI modules, constants, error types
-  feature/<feature>/
-    domain/             # use cases, repository interfaces, models — pure Kotlin
-    data/               # repository implementations, DTOs, remote/local data sources
-    presentation/       # Composables (View), ViewModels, UI state
+app/src/main/java/com/example/app/
+  App.kt
+  MainActivity.kt
+  core/
+    di/
+      NetworkModule.kt
+      DatabaseModule.kt
+    network/
+      CorrelationIdInterceptor.kt
+    database/
+      AppDatabase.kt
+    navigation/
+      AppNavigation.kt
+      Routes.kt
+    ui/
+      theme/
+        Theme.kt
+      components/
+        PrimaryButton.kt
+    constants/
+      NetworkConstants.kt
+    error/
+      AppErrorScreen.kt
+      CrashHandler.kt
+    logging/
+      ReleaseTree.kt
+    utils/
+      DateFormatter.kt
+  feature/
+    orders/
+      domain/
+        Order.kt
+        OrderStatus.kt
+        OrderException.kt
+        OrderRepository.kt
+        CancelOrderUseCase.kt
+      data/
+        OrderRepositoryImpl.kt
+        OrderRemoteDataSource.kt
+        OrderLocalDataSource.kt
+        OrdersApi.kt
+        OrderDto.kt
+        OrderDao.kt
+        OrderEntity.kt
+      presentation/
+        OrdersScreen.kt
+        OrdersViewModel.kt
+        OrdersUiState.kt
+        OrderCard.kt
+      di/
+        OrdersModule.kt
+app/src/main/res/values/
+  strings.xml
+  dimens.xml
+app/src/test/java/com/example/app/feature/orders/
+  OrdersViewModelTest.kt
+app/src/androidTest/java/com/example/app/feature/orders/
+  OrdersScreenTest.kt
 ```
+
+### Packages of a feature
+
+| Package | Files that go in it | Name pattern → example | What never goes in it |
+| --- | --- | --- | --- |
+| `domain/` | Immutable models and enums the app works with. | `<Entity>.kt`, `<Entity><Concept>.kt` → `Order.kt`, `OrderStatus.kt` | Android, Compose, Retrofit or Room imports. |
+| `domain/` | Sealed domain exceptions. | `<Entity>Exception.kt` → `OrderException.kt` | HTTP or platform exceptions. |
+| `domain/` | The repository interface. | `<Entity>Repository.kt` → `OrderRepository.kt` | DTOs or Room entities in its methods. |
+| `domain/` | One class per use case, only when the rule in [Architecture](#architecture-ui--domain--data-mvvm) calls for it. | `<Verb><Entity>UseCase.kt` → `CancelOrderUseCase.kt` | Calls to a data source. |
+| `data/` | The repository implementation, which converts DTOs and Room entities into domain models. | `<Entity>RepositoryImpl.kt` → `OrderRepositoryImpl.kt` | UI state, Composables. |
+| `data/` | One data source per external source. | `<Entity>RemoteDataSource.kt`, `<Entity>LocalDataSource.kt` → `OrderRemoteDataSource.kt` | Business rules, domain models. |
+| `data/` | The Retrofit interface and its DTOs. | `<Feature>Api.kt`, `<Entity>Dto.kt` → `OrdersApi.kt`, `OrderDto.kt` | Business rules. |
+| `data/` | The Room DAO and its table classes. | `<Entity>Dao.kt`, `<Entity>Entity.kt` → `OrderDao.kt`, `OrderEntity.kt` | Business rules. |
+| `presentation/` | The screen Composable, one per route. | `<Screen>Screen.kt` → `OrdersScreen.kt` | Business rules, repositories, data sources. |
+| `presentation/` | Its ViewModel. | `<Screen>ViewModel.kt` → `OrdersViewModel.kt` | Composables, data sources, DTOs. |
+| `presentation/` | The immutable UI state the ViewModel exposes. | `<Screen>UiState.kt` → `OrdersUiState.kt` | Logic. |
+| `presentation/` | Composables only this feature uses. | `<Entity><Piece>.kt` → `OrderCard.kt` | A ViewModel, business rules. |
+| `di/` | The Hilt module that binds the feature's interfaces to their implementations. | `<Feature>Module.kt` → `OrdersModule.kt` | Logic, app-wide singletons. |
+
+### Packages outside the features
+
+| Package | Files that go in it | Example |
+| --- | --- | --- |
+| root package | The `@HiltAndroidApp` application and the single activity. | `App.kt`, `MainActivity.kt` |
+| `core/di/` | Hilt modules of app-level singletons. | `NetworkModule.kt`, `DatabaseModule.kt` |
+| `core/network/` | OkHttp interceptors and shared HTTP setup. No endpoints of a feature. | `CorrelationIdInterceptor.kt` |
+| `core/database/` | The Room database class. DAOs and table classes stay in their feature. | `AppDatabase.kt` |
+| `core/navigation/` | The Navigation 3 display, its back stack, and the route types. | `AppNavigation.kt`, `Routes.kt` |
+| `core/ui/theme/` | `MaterialTheme` and design tokens. | `Theme.kt` |
+| `core/ui/components/` | Composables two or more features use. | `PrimaryButton.kt` |
+| `core/constants/` | Constants several features use and none owns. | `NetworkConstants.kt` |
+| `core/error/` | The uncaught exception handler, the fallback screen, and error types no feature owns. | `CrashHandler.kt`, `AppErrorScreen.kt` |
+| `core/logging/` | The Timber trees. | `ReleaseTree.kt` |
+| `core/utils/` | Stateless helpers that know no feature. | `DateFormatter.kt` |
+| `res/values/` | User-facing strings and dimensions, per [No hardcoded strings or dimensions](#no-hardcoded-strings-or-dimensions). | `strings.xml`, `dimens.xml` |
+| `src/test/` | JVM unit tests, in the package of the feature they cover. | `OrdersViewModelTest.kt` |
+| `src/androidTest/` | Tests that need a device or emulator. | `OrdersScreenTest.kt` |
 
 ## Conventions & coding standards
 
@@ -106,7 +195,7 @@ Strict rule, no exceptions — stricter than Kotlin `const val` for these two ca
 
 ## Dependency injection
 
-- **Hilt** for all DI (per-feature modules where it makes sense, app-level singletons in `core/di`).
+- **Hilt** for all DI: per-feature modules in `feature/<feature>/di/`, app-level singletons in `core/di/`.
 
 ## Navigation
 
@@ -114,7 +203,7 @@ Strict rule, no exceptions — stricter than Kotlin `const val` for these two ca
 
 ## Async / reactive
 
-- Kotlin **Coroutines + Flow** (`StateFlow` for ViewModel UI state, `Flow` for repository streams). No RxJava/RxJS unless interoperating with legacy Rx code.
+- Kotlin **Coroutines + Flow** (`StateFlow` for ViewModel UI state, `Flow` for repository streams). No RxJava.
 
 ## Responsiveness
 

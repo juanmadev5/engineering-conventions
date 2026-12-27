@@ -17,6 +17,7 @@ Curated official docs for Angular. Rules for sources: [sources-policy](../../00-
 - Standalone components: <https://angular.dev/guide/components>
 - Reactive Forms: <https://angular.dev/guide/forms/reactive-forms>
 - Dependency injection: <https://angular.dev/guide/di>
+- `toSignal` (RxJS interop): <https://angular.dev/ecosystem/rxjs-interop>
 - `takeUntilDestroyed` (RxJS interop): <https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed>
 - Testing HTTP requests (`HttpTestingController`): <https://angular.dev/guide/http/testing>
 

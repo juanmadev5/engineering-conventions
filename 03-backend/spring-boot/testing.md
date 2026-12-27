@@ -10,6 +10,7 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 - **JUnit 5 + Mockito + AssertJ** (`spring-boot-starter-test`, using `assertThat(...)` assertions).
 - **Testcontainers** (`testcontainers-postgresql` for Postgres, plain `GenericContainer` with a `redis` image for Redis), managed per test class via `@Testcontainers` + `@Container`.
+- Run them with `mvn test`.
 
 ## Structure — Given-When-Then
 

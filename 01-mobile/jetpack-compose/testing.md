@@ -9,7 +9,8 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 ## Stack
 
 - **JUnit** for logic/ViewModel tests, **Compose UI Testing** (`createComposeRule`) for Composables, **Turbine** for asserting on `Flow`/`StateFlow` emissions instead of manual `collect` boilerplate.
-- **MockK** for mocking — Kotlin-idiomatic choice over Mockito (handles `final` classes, `object`s, and coroutines cleanly without extra workarounds).
+- **MockK** for mocking — it handles `final` classes, `object`s, and coroutines without extra workarounds.
+- Run them with `./gradlew test`.
 
 ## Structure — Given-When-Then
 

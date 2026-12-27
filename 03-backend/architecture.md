@@ -12,15 +12,19 @@ Organize code by feature (business area) first, inside one application project/m
 
 Inside a feature, code is organized by layer, one folder/package per layer, created only once it has a file. The names below are generic: each stack's note fixes the ones idiomatic in its ecosystem.
 
-- `controller/`: the feature's controllers.
-- `service/`: one service per feature (interface and implementation), plus the feature's helper components and the interfaces it needs from outside (implemented in `infrastructure/`).
-- `repository/`: the feature's repository interfaces/implementations.
-- `domain/`: entities, enums, value types and business rules.
-- `dto/`: request, response, and result types crossing the service boundary.
+| Layer | What goes in it | What never goes in it |
+| --- | --- | --- |
+| `controller/` | The feature's controllers: route, binding, authorization, status code, and the call to the service. | Business rules, queries, repositories. |
+| `service/` | The feature's service (interface and implementation), its helper components, and the interfaces it needs from external systems (implemented in `infrastructure/`). | HTTP types (status codes, request/response objects), queries, SQL, calls to an external system's client. |
+| `repository/` | The feature's repository interfaces/implementations: queries and writes of its own tables. | Business decisions, HTTP types, writes to another feature's tables. |
+| `domain/` | Entities, enums, value types, business rules, and the exceptions those rules raise. | Anything from the other layers: DTOs, repositories, services, HTTP. |
+| `dto/` | Request, response, and result types crossing the service boundary, with their mapper from the entity. | Entities, business rules, database access. |
+
+Each stack's note lists the exact files of each folder, with their name patterns and an example.
 
 Rules for every feature:
 
-- **One service per feature**: its interface declares one public method per operation, named for what it does (create, cancel, list). A feature whose controllers serve clearly separate resources may have one service per resource instead.
+- **One service per feature**: its interface declares one public method per operation, named for what it does (create, cancel, list). When a feature has several controllers because it serves several resources, it has one service per resource.
 - **Between features, go through the service**: services of other features are injected through their interfaces too; a feature never reaches into another feature's repository when that feature's service offers the operation.
 - **Helpers stay private to the service** unless several operations of other classes need them; a rule shared by operations goes on the `domain/` model.
 - **Feature controllers** handle routing, binding, and HTTP status codes, injecting the feature's service interface via constructor injection.
@@ -38,7 +42,7 @@ Go down the list and stop at the **first** question answered with yes. Folder na
 | --- | --- | --- |
 | 1 | Is it a SQL schema change? | Migrations folder (`db/migration/`) |
 | 2 | Does it define or read a setting from config files or the environment? | `configuration/` |
-| 3 | Does it register beans/services or wire something at startup? | `composition/` — a registration may instead stay next to what it wires |
+| 3 | Does it register dependencies or wire something at startup? | `composition/`, unless the stack's tree places that registration in another folder |
 | 4 | Is it a background job that runs on a timer? | `scheduling/` |
 | 5 | Is it a dependency health check? | `healthchecks/` / `health/` |
 | 6 | Does it turn exceptions into HTTP errors, or define a code for that response? | `errorhandling/` |
@@ -46,7 +50,7 @@ Go down the list and stop at the **first** question answered with yes. Folder na
 | 8 | Does it talk to an external system other than the application database, or wrap a technical library? | `infrastructure/<area>/` |
 | 9 | Is it shared ORM/persistence setup (context, mappings, base entities, converters, naming)? | `persistence/` |
 | 10 | Is it request validation or model binding that applies to any feature? | `validation/` |
-| 11 | Is it request logging (correlation ID) or a log setting? | `logging/` |
+| 11 | Is it request logging (correlation ID), the operation logging wrapper, or a log setting? | `logging/` |
 | 12 | Is it a stateless helper that knows no feature type, encodes no business rule, and touches no database or external system? (Yes even if only one feature uses it.) | `utils/` |
 | 13 | Does it belong to one business area? | The feature's folder/package |
 | 14 | Is it a contract or type that several features rely on and none of them owns? | `shared/` |
@@ -57,7 +61,7 @@ Cases that look like two places at once:
 
 - **A type of one feature that other features also use** stays in its owner's feature. Being used elsewhere never moves it to `shared/`.
 - **An interface and its implementation**: the interface goes where its consumer is (the owning feature, or `shared/` when it has no owner); an implementation talking to an external system goes in `infrastructure/`.
-- **An exception**: raised by one feature, in that feature; raised by one guard or client, next to it; otherwise `shared/`.
+- **An exception**: raised by one feature, in that feature's `domain/`; raised by one guard or client, next to it; otherwise `shared/`.
 - **A constant** that no setting changes lives next to what it configures, never in `configuration/`.
 
 ## Adding something new
@@ -69,7 +73,7 @@ Cases that look like two places at once:
 3. **Data**: add the query/method to the feature's repository interface (and implementation, if explicit).
 4. **Wiring / transaction**: make sure the operation runs behind the cross-cutting logging wrapper and mark its transaction boundary per the stack note.
 5. **Endpoint** in the feature's controller: explicit route, authorization, and OpenAPI documentation.
-6. **Tests**, when warranted — see [backend-conventions](backend-conventions.md#testing) and the stack's `testing.md`.
+6. **Tests**, only in the cases [engineering-principles](../00-global/engineering-principles.md#testing) makes mandatory or when the developer asks — see [backend-conventions](backend-conventions.md#testing) and the stack's `testing.md`.
 
 ### A new feature with its own table
 

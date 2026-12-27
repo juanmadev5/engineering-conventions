@@ -10,7 +10,8 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 - **Vitest** as the test runner.
 - **React Testing Library** for component tests.
-- **MSW (Mock Service Worker)** to intercept HTTP calls at the network level instead of mocking `fetch`/`axios` directly.
+- **MSW (Mock Service Worker)** to intercept HTTP calls at the network level instead of mocking `axios` directly.
+- Run them with `pnpm test`.
 
 ## Structure — Given-When-Then
 
@@ -36,4 +37,4 @@ describe("given an order with no items", () => {
 ## Mocking
 
 - **Hook unit tests** (`renderHook`): pass a fake/mock through the hook's injected API interface parameter (defaulting to the real implementation in production). Use `vi.mock(...)` only for internal modules/hooks not passed as parameters. Form validation is asynchronous — wait with `waitFor`.
-- **HTTP service & component integration tests**: use **MSW** handlers to mock network responses rather than stubbing `fetch`/`axios`.
+- **HTTP service & component integration tests**: use **MSW** handlers to mock network responses rather than stubbing `axios`.

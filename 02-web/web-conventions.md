@@ -18,13 +18,13 @@ Builds on [dependency-management](../00-global/dependency-management.md):
 
 ## TypeScript & runtime conventions
 
-- **Strong typing everywhere**: avoid `any`; prefer `unknown` + narrowing when the type genuinely isn't known yet.
-- **Closed sets of options**: use TypeScript `enum` with `UPPER_SNAKE_CASE` string values (or a string-literal / `const`-object union) — never numeric enums when persisted or transmitted.
+- **Strong typing everywhere**: never `any`; use `unknown` + narrowing when the type isn't known yet.
+- **Closed sets of options**: use TypeScript `enum` with `UPPER_SNAKE_CASE` string values — never numeric enums, string-literal unions, or `const` objects.
 - **Doc-comment format**: JSDoc `/** */` (only when [engineering-principles](../00-global/engineering-principles.md)'s Comments rule calls for one).
 - **Async race conditions**: a list keeps only the answer to its latest request, and a view/component ignores answers that arrive after it unmounts/is destroyed.
 - **View models**: map API types to view models whenever the UI needs a different shape.
 - **Constants**: route names/paths and storage keys live in `shared/constants/`.
-- **Styling**: always [tailwind-css](tailwind-css.md) — no component-scoped CSS files/blocks unless Tailwind genuinely can't express something (rare).
+- **Styling**: always [tailwind-css](tailwind-css.md) — no component-scoped CSS files/blocks. If Tailwind can't express something, ask the developer.
 
 ## Forms
 
@@ -48,7 +48,7 @@ Builds on [error-handling-principles](../00-global/error-handling-principles.md)
 Builds on [testing-principles](../00-global/testing-principles.md):
 
 - Tests live in a `__tests__/` folder next to the code they cover, never beside the source file.
-- **Playwright** for e2e tests when a project needs them.
+- **Playwright** for e2e tests, only when the developer asks for them.
 - Component tests query by role/text/accessible label, never by CSS class or internal state.
 
 ## Code review — web security
@@ -56,7 +56,7 @@ Builds on [testing-principles](../00-global/testing-principles.md):
 Adds to [code-review](../00-global/code-review.md)'s security checklist:
 
 - **Route guards**: enforce access control in the router, never only by hiding links/buttons in the UI.
-- **Token storage**: never store secrets, tokens, or credentials in `localStorage`/`sessionStorage`; prefer an `httpOnly`-cookie-backed flow where the backend supports one.
+- **Token storage**: never store secrets, tokens, or credentials in `localStorage`/`sessionStorage`; use an `httpOnly` cookie. If the backend doesn't support one, ask the developer.
 - **XSS**: flag any raw HTML injection or untrusted URL passed straight into `href`/`src` without sanitization.
 
 ## Shared official sources

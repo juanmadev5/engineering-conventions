@@ -35,6 +35,10 @@ Curated index of this stack's own official documentation — the vetted entry po
 - Deep linking: <https://pub.dev/documentation/go_router/latest/topics/Deep%20linking-topic.html>
 - Redirection / route guards: <https://pub.dev/documentation/go_router/latest/topics/Redirection-topic.html>
 
+## dio
+
+- Official pub.dev package page: <https://pub.dev/packages/dio>
+
 ## GetIt
 
 - Official pub.dev package page: <https://pub.dev/packages/get_it>

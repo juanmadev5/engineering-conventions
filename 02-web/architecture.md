@@ -20,17 +20,12 @@ Applies to **every** web project regardless of framework, building on [architect
 <src>/
   features/
     <feature>/          # kebab-case, plural when it names a collection
-      views/            # routed screen components
-      components/       # components only this feature uses
-      <logic>/          # the feature's logic, including its forms (stack-named)
-      services/         # HTTP implementation of the feature's API
-      types/            # API abstractions/interfaces and data shapes
-      stores/           # <name>.store.ts, when state must survive leaving the screen
-      constants/        # fixed values and lookup tables of the feature
-      utils/            # pure helpers of the feature (no framework deps)
+      views/  components/  <logic>/  services/
+      types/  stores/  constants/  utils/
   shared/               # what two or more features use, plus app-wide pieces
     api/                # shared HTTP client / interceptors and error normalization
     components/         # base inputs, buttons, dialogs and the like
+    config/             # the only code that reads environment settings
     <shared-extras>/    # shared logic/directives/pipes per stack
     constants/          # route and storage-key constants
     errors/             # global error boundary/handler and fatal error state
@@ -42,6 +37,21 @@ Applies to **every** web project regardless of framework, building on [architect
   layout/  router/
 ```
 
+What each folder of a feature holds:
+
+| Folder | What goes in it | What never goes in it |
+| --- | --- | --- |
+| `views/` | One component per routed screen: it takes data and actions from `<logic>/` and arranges components. | Business rules, API calls, components without a route. |
+| `components/` | Pieces of a screen only this feature uses: they receive inputs/props and emit outputs/events. | API calls, access to a store or to the router, business rules. |
+| `<logic>/` | The feature's logic: loading and saving through the API abstraction, state of the screen, decisions, forms and their schemas. | UI markup, direct use of the HTTP client. |
+| `services/` | The HTTP implementation of the feature's API abstraction, through the shared HTTP client. | Decisions, screen state, user-facing texts. |
+| `types/` | The API abstraction, request/response shapes, view models and enums. | Functions with logic, fixed values. |
+| `stores/` | State that must survive leaving the screen. | State only one screen uses, API calls. |
+| `constants/` | Fixed values and lookup tables, such as status → translation key. | Values that depend on the environment, user-facing texts. |
+| `utils/` | Pure functions that transform or format data. | State, framework imports, API calls, business decisions. |
+
+Each stack's note lists the exact files of each folder, with their name patterns and an example.
+
 ## Where each thing goes
 
 Go down the list and stop at the **first** question answered with yes. It decides the folder under `<src>/`.
@@ -52,16 +62,17 @@ Go down the list and stop at the **first** question answered with yes. It decide
 | 2 | Is it a route or an access guard/rule? | `router/` (route names or paths in `shared/constants/`) |
 | 3 | Is it the frame around the screens (menu, header)? | `layout/` |
 | 4 | Is it how every request is sent or how its errors are read? | `shared/api/` |
-| 5 | Is it the global error handler/boundary or a fatal error state? | `shared/errors/` |
-| 6 | Do two or more features use it? | `shared/`, in the folder that matches what it is |
-| 7 | Is it a whole screen with a route? | `features/<feature>/views/` |
-| 8 | Is it a piece of a screen (it renders UI markup)? | `features/<feature>/components/` |
-| 9 | Does it use framework state/reactivity, decide something, or hold a form? | `features/<feature>/<logic>/` |
-| 10 | Does it call the API? | `features/<feature>/services/`, with its abstraction in `types/` |
-| 11 | Is it only the shape of data? | `features/<feature>/types/` |
-| 12 | Is it state that must survive leaving the screen? | `features/<feature>/stores/` |
-| 13 | Is it a value that never changes, or a lookup table? | `features/<feature>/constants/` |
-| 14 | Is it a pure function with no state and no framework dependency? | `features/<feature>/utils/` |
+| 5 | Does it read a setting from the environment? | `shared/config/` |
+| 6 | Is it the global error handler/boundary or a fatal error state? | `shared/errors/` |
+| 7 | Do two or more features use it? | `shared/`, in the folder that matches what it is |
+| 8 | Is it a whole screen with a route? | `features/<feature>/views/` |
+| 9 | Is it a piece of a screen (it renders UI markup)? | `features/<feature>/components/` |
+| 10 | Does it use framework state/reactivity, decide something, or hold a form? | `features/<feature>/<logic>/` |
+| 11 | Does it call the API? | `features/<feature>/services/`, with its abstraction in `types/` |
+| 12 | Is it only the shape of data? | `features/<feature>/types/` |
+| 13 | Is it state that must survive leaving the screen? | `features/<feature>/stores/` |
+| 14 | Is it a value that never changes, or a lookup table? | `features/<feature>/constants/` |
+| 15 | Is it a pure function with no state and no framework dependency? | `features/<feature>/utils/` |
 
 If no question gets a yes, ask the developer instead of picking a folder or creating a new one.
 
@@ -77,11 +88,11 @@ Cases that look like two places at once:
 
 1. **Shapes**: request and response in `types/` with the API's field names.
 2. **Abstraction**: add the method to the feature's API interface/abstract class in `types/`.
-3. **HTTP**: implement it in `services/` through the shared HTTP client. Never call the transport (`fetch`/`HttpClient`) from `<logic>/` or a component.
+3. **HTTP**: implement it in `services/` through the shared HTTP client. Never call the HTTP client from `<logic>/` or a component.
 4. **Logic**: put it in `<logic>/`, receiving/injecting the API abstraction so a test can replace it. The view only draws and forwards events.
 5. **Form**: if the user types something, follow [web-conventions](web-conventions.md#forms) and the stack's `## Forms` section.
 6. **Texts**: add keys to every locale file, including a label for any new code the API sends.
-7. **Tests**: test the logic unit when warranted (the success case and the rejected one).
+7. **Tests**, only in the cases [engineering-principles](../00-global/engineering-principles.md#testing) makes mandatory or when the developer asks: test the logic unit (the success case and the rejected one).
 
 ### A new feature or screen
 
@@ -95,6 +106,6 @@ Cases that look like two places at once:
 ### A new setting
 
 1. Any value built into the frontend bundle is public — **never a secret**.
-2. Register and type it per the stack note's environment/config setup.
+2. Register, type, and read it in `shared/config/`, per the stack note.
 3. If the app is built into a container image, pass it as a build argument there too.
 4. Document it where the project documents its configuration ([readme-conventions](../00-global/readme-conventions.md)).
