@@ -152,6 +152,7 @@
         "Does the Flutter app need multiple languages (enables `flutter_localizations` + `intl` + ARB files from day one)?"
       ],
       "mechanicalChecks": [
+        "`pubspec.lock` committed.",
         "`FlutterError.onError`, `PlatformDispatcher.instance.onError`, and release `ErrorWidget.builder` wired at startup.",
         "Shared `dio` client in `data/services/api_client.dart` with the `X-Correlation-Id` interceptor."
       ]
@@ -172,6 +173,7 @@
       ],
       "mechanicalChecks": [
         "Android Lint and detekt configured.",
+        "Exact versions in `gradle/libs.versions.toml`; dependency locking enabled and `gradle.lockfile` committed.",
         "Custom `Thread.UncaughtExceptionHandler` and release `Timber.Tree` wired at startup."
       ]
     },
@@ -230,7 +232,7 @@
       ],
       "mechanicalChecks": [
         "`.editorconfig` enables `IDE0005` (unused usings) and `IDE0130` (namespace matches folder) as warnings, with `EnforceCodeStyleInBuild=true`.",
-        "`<GenerateDocumentationFile>true</GenerateDocumentationFile>` enabled in `.csproj` for OpenAPI XML comments.",
+        "`<GenerateDocumentationFile>true</GenerateDocumentationFile>` enabled in `.csproj` for OpenAPI XML comments, with `CS1591` in `<NoWarn>`.",
         "`packages.lock.json` enabled in `Directory.Build.props`, exact NuGet versions only, and `--locked-mode` in the Dockerfile.",
         "`dotnet list package --vulnerable` documented/wired.",
         "DbUp (`dbup-postgresql`) with Postgres advisory lock, `IExceptionHandler` + `ProblemDetails`, FluentValidation action filter, and `DispatchProxy` operation logging decorator wired."

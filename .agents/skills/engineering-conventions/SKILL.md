@@ -48,7 +48,7 @@ python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts
   --target <project-root>
 ```
 
-Confirm exit code `0` (all relative links stay inside the project, `base/` matches its origin SHA-256 hashes, and no `<TODO: ...>` remains). Once the first canonical feature is built, link it under `## Reference features` in `docs/conventions/project.md`.
+Confirm exit code `0` (all relative links stay inside the project, `base/` matches its origin SHA-256 hashes, and no `<TODO: ...>` remains; while the developer still owes an answer, `--allow-todo` turns that last check into a warning). Once the first canonical feature is built, link it under `## Reference features` in `docs/conventions/project.md`.
 
 ## Workflow 2: Sync an existing project with upstream updates
 
