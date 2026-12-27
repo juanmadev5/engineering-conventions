@@ -15,6 +15,7 @@ Used on every backend project that exposes a REST API. Read alongside the backen
 ## Predictable URLs
 
 - One consistent resource-naming convention across the whole API — plural nouns (`/orders`), never a mix of `/order` and `/orders`.
+- Path segments are lowercase `kebab-case` (`/order-items`) — never `/orderItems` or `/order_items`. Path parameter names stay `camelCase` (`{itemId}`).
 - A consistent hierarchy: collection → identifier → sub-resource — `/orders/{orderId}/items/{itemId}`. Never skip a level or reorder it differently elsewhere in the same API.
 
 ## HTTP methods mean what they say
