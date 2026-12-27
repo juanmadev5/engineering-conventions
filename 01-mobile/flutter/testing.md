@@ -16,24 +16,23 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 - Nested with `group`, the expectation in the innermost `test`:
 
 ```dart
-group('given an order with no items', () {
-  group('when processing the order', () {
-    test('then throws StateError', () {
+group('given a shipped order', () {
+  group('when cancelling it', () {
+    test('then throws OrderNotCancellableException', () {
       // Given
-      final order = Order(items: const []);
-      final sut = OrderService(repositoryMock);
+      const shippedOrder = Order(id: 'ORD-001', status: OrderStatus.shipped);
 
       // When
-      Object? Function() act = () => sut.processOrder(order);
+      Order act() => shippedOrder.cancel();
 
       // Then
-      expect(act, throwsStateError);
+      expect(act, throwsA(isA<OrderNotCancellableException>()));
     });
   });
 });
 ```
 
-- For Cubit, `bloc_test`'s own `blocTest(...)` already expresses Given-When-Then structurally (`build`/`seed` = Given, `act` = When, `expect` = Then) — use its built-in shape rather than nesting `group`/`test` manually for state-transition tests.
+- For Cubit, `bloc_test`'s own `blocTest(...)` already expresses Given-When-Then structurally (`build`/`seed` = Given, `act` = When, `expect` = Then) — use its built-in shape, without the three comment blocks, rather than nesting `group`/`test` manually for state-transition tests.
 
 ## Mocking
 

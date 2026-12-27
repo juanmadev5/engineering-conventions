@@ -43,10 +43,10 @@ fun CustomerScreen(uiState: CustomerUiState) {
 ```kotlin
 // Bad
 enum class OrderStatus { PENDING, PAID, SHIPPED }
-sharedPreferences.edit { putInt("order_status", order.status.ordinal) }
+sharedPreferences.edit { putInt(ORDER_STATUS_KEY, order.status.ordinal) }
 
 // Good
-sharedPreferences.edit { putString("order_status", order.status.name) }
+sharedPreferences.edit { putString(ORDER_STATUS_KEY, order.status.name) }
 ```
 
 ## Comment format

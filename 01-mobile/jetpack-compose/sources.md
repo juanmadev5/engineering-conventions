@@ -8,7 +8,7 @@ Curated index of this stack's own official documentation — the vetted entry po
 
 ## Official domains
 
-- For this stack, official means: `developer.android.com` (Jetpack Compose, Android platform APIs) and `kotlinlang.org` (Kotlin language, coroutines, standard library) — plus a library's own repo README when it has no separate docs site (e.g. Timber, Turbine).
+- For this stack, official means: `developer.android.com` (Jetpack Compose, Android platform APIs) `kotlinlang.org` (Kotlin language, coroutines, standard library), and `docs.gradle.org` (Gradle) — plus a library's own repo README when it has no separate docs site (e.g. Timber, Turbine).
 
 ## Android app architecture
 
@@ -63,6 +63,15 @@ Curated index of this stack's own official documentation — the vetted entry po
 ## detekt
 
 - Official docs site: <https://detekt.dev/>
+
+## Gradle
+
+- Version catalogs (`libs.versions.toml`): <https://docs.gradle.org/current/userguide/version_catalogs.html>
+- Dependency locking (`gradle.lockfile`): <https://docs.gradle.org/current/userguide/dependency_locking.html>
+
+## Android tests from the command line
+
+- `test` and `connectedAndroidTest` tasks: <https://developer.android.com/studio/test/command-line>
 
 ## Android Lint
 

@@ -20,6 +20,8 @@ Curated index of this stack's own official documentation — the vetted entry po
 ## Dart
 
 - Language tour / core language features: <https://dart.dev/language>
+- Enums with fields (enhanced enums): <https://dart.dev/language/enums>
+- Package dependencies and version ranges: <https://dart.dev/tools/pub/dependencies>
 
 ## flutter_bloc
 

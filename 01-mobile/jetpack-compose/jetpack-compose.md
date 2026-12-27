@@ -8,50 +8,80 @@ Android-native UI toolkit. Builds on `00-global/`.
 
 ## Architecture: UI / Domain / Data (MVVM)
 
-Default architecture for every Jetpack Compose project, per [Android's official app architecture guide](https://developer.android.com/topic/architecture). Dependencies always point downward ([architecture-principles](../../00-global/architecture-principles.md)):
+Default architecture for every Jetpack Compose project, per [Android's official app architecture guide](https://developer.android.com/topic/architecture). Calls go downward, and the domain layer owns the repository interfaces ([architecture-principles](../../00-global/architecture-principles.md)):
 
 ```text
-UI (Composable + ViewModel) → Domain (UseCase, optional) → Data (Repository + DataSource)
+UI (Composable + ViewModel) → (UseCase →) Repository → DataSource
 ```
 
-- **UI layer** — Composable + `ViewModel`. Composables are pure functions of state: no business logic, no direct data access; render UI state and forward user events upward. One `ViewModel` per screen owns UI state as a single immutable `StateFlow`/`State` (never multiple loosely-related mutable fields) and must be unit-testable without Compose.
-- **Domain layer** *(optional)* — `UseCase`/Interactor classes. Add one only when two or more ViewModels use the same logic, or when the logic combines two or more repositories. In every other case the ViewModel calls the Repository directly.
-- **Data layer** — `Repository` + `DataSource`. A Repository is the single source of truth for one data type (centralizes mutations, resolves conflicts, abstracts sources). A DataSource wraps exactly one external source (Retrofit endpoint, Room DAO, DataStore) with no business logic. UI and Domain depend on Repositories' interfaces only, never on a DataSource or Android/Compose framework classes.
+- **UI layer** — Composable + `ViewModel`. Composables are pure functions of state: no business logic, no direct data access; render UI state and forward user events upward. One `ViewModel` per screen owns UI state as a single `StateFlow` of an immutable `<Screen>UiState` (never multiple loosely-related mutable fields) and must be unit-testable without Compose.
+- **Domain layer** — models, sealed exceptions, the repository interfaces, and `UseCase`s. A UseCase is optional: add one only when two or more ViewModels use the same logic, or when the logic combines two or more repositories. In every other case the ViewModel calls the Repository directly.
+- **Data layer** — `Repository` + `DataSource`. A Repository is the single source of truth for one data type (centralizes mutations, resolves conflicts, abstracts sources). A DataSource wraps exactly one external source (Retrofit endpoint, Room DAO, DataStore) with no business logic. UI and Domain depend on Repositories' interfaces only, never on a DataSource. DataSources and UseCases also sit behind an interface, which is what their consumers receive.
 - **Unidirectional Data Flow (UDF)**: state flows down (`Repository → ViewModel → Composable`), events flow up (`Composable → ViewModel → Repository`).
 - **Single Source of Truth (SSOT)**: every data type has exactly one owner allowed to mutate it — a Repository (or its database for offline-first data) for app data, a ViewModel for pure UI state.
 
 ```kotlin
-// Data layer — DataSource: wraps one external source, no business logic
-class UserRemoteDataSource(private val api: UserApi) {
-    suspend fun fetchUser(id: String): UserDto = api.getUser(id)
-}
-
-// Data layer — Repository: single source of truth, exposed as an interface
+// Domain layer — repository interface: the only thing UI and Domain know about the data
 interface UserRepository {
     val currentUser: Flow<User?>
     suspend fun refresh(id: String)
 }
 
+// Data layer — DataSource: wraps one external source, no business logic
+interface UserRemoteDataSource {
+    suspend fun fetchUser(id: String): UserDto
+}
+
+class UserRemoteDataSourceImpl(private val userApi: UserApi) : UserRemoteDataSource {
+    override suspend fun fetchUser(id: String): UserDto = userApi.getUser(id)
+}
+
+// Data layer — Repository: single source of truth, converts DTOs and raw errors
 class UserRepositoryImpl(
-    private val remote: UserRemoteDataSource,
+    private val userRemoteDataSource: UserRemoteDataSource,
 ) : UserRepository {
     private val _currentUser = MutableStateFlow<User?>(null)
     override val currentUser: Flow<User?> = _currentUser.asStateFlow()
 
     override suspend fun refresh(id: String) {
-        val dto = remote.fetchUser(id)
-        _currentUser.value = User(name = dto.name, email = dto.email)
+        try {
+            val userDto = userRemoteDataSource.fetchUser(id)
+            _currentUser.value = User(name = userDto.name, email = userDto.email)
+        } catch (ioException: IOException) {
+            throw UserException.Unavailable(id, ioException)
+        }
     }
 }
 
-// UI layer — ViewModel: transforms repository data into UI state
-class UserProfileViewModel(
-    private val repository: UserRepository,
-) : ViewModel() {
-    val uiState: StateFlow<User?> = repository.currentUser
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+// UI layer — ViewModel: turns domain data and typed exceptions into one immutable UI state
+data class UserProfileUiState(val displayName: String? = null, val error: UserException? = null)
 
-    fun onRefresh(id: String) = viewModelScope.launch { repository.refresh(id) }
+class UserProfileViewModel(
+    private val userRepository: UserRepository,
+) : ViewModel() {
+    private val refreshError = MutableStateFlow<UserException?>(null)
+
+    val uiState: StateFlow<UserProfileUiState> =
+        combine(userRepository.currentUser, refreshError) { user, error ->
+            UserProfileUiState(displayName = user?.name, error = error)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            UserProfileUiState(),
+        )
+
+    fun onRefresh(id: String) = viewModelScope.launch {
+        try {
+            userRepository.refresh(id)
+            refreshError.value = null
+        } catch (userException: UserException) {
+            refreshError.value = userException
+        }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+    }
 }
 ```
 
@@ -96,10 +126,13 @@ app/src/main/java/com/example/app/
         OrderException.kt
         OrderRepository.kt
         CancelOrderUseCase.kt
+        CancelOrderUseCaseImpl.kt
       data/
         OrderRepositoryImpl.kt
         OrderRemoteDataSource.kt
+        OrderRemoteDataSourceImpl.kt
         OrderLocalDataSource.kt
+        OrderLocalDataSourceImpl.kt
         OrdersApi.kt
         OrderDto.kt
         OrderDao.kt
@@ -115,6 +148,7 @@ app/src/main/res/values/
   strings.xml
   dimens.xml
 app/src/test/java/com/example/app/feature/orders/
+  OrderTest.kt
   OrdersViewModelTest.kt
 app/src/androidTest/java/com/example/app/feature/orders/
   OrdersScreenTest.kt
@@ -127,9 +161,9 @@ app/src/androidTest/java/com/example/app/feature/orders/
 | `domain/` | Immutable models and enums the app works with. | `<Entity>.kt`, `<Entity><Concept>.kt` → `Order.kt`, `OrderStatus.kt` | Android, Compose, Retrofit or Room imports. |
 | `domain/` | Sealed domain exceptions. | `<Entity>Exception.kt` → `OrderException.kt` | HTTP or platform exceptions. |
 | `domain/` | The repository interface. | `<Entity>Repository.kt` → `OrderRepository.kt` | DTOs or Room entities in its methods. |
-| `domain/` | One class per use case, only when the rule in [Architecture](#architecture-ui--domain--data-mvvm) calls for it. | `<Verb><Entity>UseCase.kt` → `CancelOrderUseCase.kt` | Calls to a data source. |
+| `domain/` | The interface of one use case and its implementation, only when the rule in [Architecture](#architecture-ui--domain--data-mvvm) calls for it. | `<Verb><Entity>UseCase.kt`, `<Verb><Entity>UseCaseImpl.kt` → `CancelOrderUseCase.kt` | Calls to a data source. |
 | `data/` | The repository implementation, which converts DTOs and Room entities into domain models. | `<Entity>RepositoryImpl.kt` → `OrderRepositoryImpl.kt` | UI state, Composables. |
-| `data/` | One data source per external source. | `<Entity>RemoteDataSource.kt`, `<Entity>LocalDataSource.kt` → `OrderRemoteDataSource.kt` | Business rules, domain models. |
+| `data/` | One data source per external source: its interface and its implementation. | `<Entity>RemoteDataSource.kt`, `<Entity>LocalDataSource.kt`, each with its `…Impl.kt` → `OrderRemoteDataSource.kt`, `OrderRemoteDataSourceImpl.kt` | Business rules, domain models. |
 | `data/` | The Retrofit interface and its DTOs. | `<Feature>Api.kt`, `<Entity>Dto.kt` → `OrdersApi.kt`, `OrderDto.kt` | Business rules. |
 | `data/` | The Room DAO and its table classes. | `<Entity>Dao.kt`, `<Entity>Entity.kt` → `OrderDao.kt`, `OrderEntity.kt` | Business rules. |
 | `presentation/` | The screen Composable, one per route. | `<Screen>Screen.kt` → `OrdersScreen.kt` | Business rules, repositories, data sources. |
@@ -179,7 +213,8 @@ val errorsByField = validationErrors
     }
 ```
 
-- **Enums**: Kotlin `enum class` for closed sets; serialize with `.name` (never `.ordinal`).
+- **Enums**: Kotlin `enum class` with `UPPER_SNAKE_CASE` constants for closed sets; serialize with `.name` (never `.ordinal`).
+- **Dependencies**: exact versions in the version catalog (`gradle/libs.versions.toml`), never ranges or `+`. Turn on Gradle's dependency locking and always commit `gradle.lockfile` ([dependency-management](../../00-global/dependency-management.md)).
 - **Doc-comments**: KDoc `/** */` when [engineering-principles](../../00-global/engineering-principles.md)'s Comments rule qualifies (e.g. multi-step `.map().fold()` pipelines, complex generics, Strategy/Visitor implementations).
 
 ## Styling

@@ -30,23 +30,22 @@ class CustomerScreen extends StatelessWidget {
   }
 }
 
-// Good — UI-shaped model decoupled from data layer
-class CustomerViewModel {
+// Good — UI-shaped Cubit state decoupled from data layer
+class CustomerLoaded extends CustomerState {
   final String displayName;
   final String maskedEmail;
-  CustomerViewModel({required this.displayName, required this.maskedEmail});
+  const CustomerLoaded({required this.displayName, required this.maskedEmail});
 }
 ```
 
-- Enums persisted/transmitted by `.index` instead of `.name`:
+- Enums persisted/transmitted by `.index` or `.name` instead of their `code` ([Enums](flutter.md#conventions--coding-standards)):
 
 ```dart
 // Bad
-enum OrderStatus { pending, paid, shipped }
-prefs.setInt('order_status', order.status.index);
+prefs.setInt(orderStatusKey, order.status.index);
 
 // Good
-prefs.setString('order_status', order.status.name);
+prefs.setString(orderStatusKey, order.status.code);
 ```
 
 ## Comment format

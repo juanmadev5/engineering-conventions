@@ -9,7 +9,7 @@ Stack-specific mechanisms building on [error-handling-principles](../../00-globa
 ## Exception handling
 
 - The **data layer** (`feature/<feature>/data/`) catches raw platform/network exceptions and maps them into typed domain exceptions — a ViewModel never catches `IOException` or Retrofit exceptions directly.
-- A ViewModel maps domain exceptions into an error state inside the single immutable `StateFlow` it exposes; the Composable reads that state and renders UI — it never catches exceptions itself.
+- A ViewModel maps domain exceptions into an error state inside the single `StateFlow` it exposes; the Composable reads that state and renders UI — it never catches exceptions itself.
 - User-facing error text comes from string resources (`stringResource(R.string.xxx)`), never hardcoded strings.
 
 ## Global error boundary

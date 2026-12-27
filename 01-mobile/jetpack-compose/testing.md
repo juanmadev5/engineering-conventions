@@ -10,26 +10,27 @@ Stack-specific additions to [testing-principles](../../00-global/testing-princip
 
 - **JUnit** for logic/ViewModel tests, **Compose UI Testing** (`createComposeRule`) for Composables, **Turbine** for asserting on `Flow`/`StateFlow` emissions instead of manual `collect` boilerplate.
 - **MockK** for mocking — it handles `final` classes, `object`s, and coroutines without extra workarounds.
-- Run them with `./gradlew test`.
+- Run the JVM tests (`src/test/`) with `./gradlew test`, and the ones that need a device or emulator (`src/androidTest/`, where the Composable tests live) with `./gradlew connectedAndroidTest`.
 
 ## Structure — Given-When-Then
 
-- Backtick-quoted test names reading as `` `given <context>, when <action>, then <outcome>`() ``, with the three comment blocks inside:
+- In `src/test/`, backtick-quoted test names reading as `` `given <context>, when <action>, then <outcome>`() ``, with the three comment blocks inside:
 
 ```kotlin
 @Test
-fun `given order has no items, when processing, then throws IllegalStateException`() {
+fun `given a shipped order, when cancelling, then throws NotCancellable`() {
     // Given
-    val order = Order(items = emptyList())
-    val sut = OrderService(repositoryMock)
+    val shippedOrder = Order(id = "ORD-001", status = OrderStatus.SHIPPED)
 
     // When
-    val act = { sut.processOrder(order) }
+    val act = { shippedOrder.cancel() }
 
     // Then
-    assertThrows<IllegalStateException> { act() }
+    assertThrows<OrderException.NotCancellable> { act() }
 }
 ```
+
+- In `src/androidTest/`, names read as `given_<context>_when_<action>_then_<outcome>`: Android's DEX format does not accept the commas of the backtick form.
 
 ## Mocking
 
