@@ -12,7 +12,7 @@ Decision map: given a project's shape, which technology to reach for. Read once 
 | --- | --- | --- |
 | Mobile app | [flutter](../01-mobile/flutter/flutter.md) (cross-platform) or [jetpack-compose](../01-mobile/jetpack-compose/jetpack-compose.md) (Android-native) | Compose when Android-only and needing deep platform integration; Flutter otherwise. |
 | Complex web app, heavy business logic | [angular](../02-web/angular/angular.md) | Structured, opinionated, scales with team size and complexity. |
-| Medium/small web app, or a simple landing page | [vuejs](../02-web/vuejs/vuejs.md) or [react](../02-web/react/react.md) | Equivalent defaults — pick per the team/project's preference; neither is a "smaller" choice. Less ceremony than Angular. |
+| Medium/small web app, or a simple landing page | [react](../02-web/react/react.md) | Less ceremony than Angular. |
 | Every web project (shared) | [architecture](../02-web/architecture.md), [web-conventions](../02-web/web-conventions.md), [tailwind-css](../02-web/tailwind-css.md), [internationalization](../02-web/internationalization.md) | Feature-first, `pnpm`, Tailwind CSS, and i18n always — no exceptions. |
 
 ## Backend

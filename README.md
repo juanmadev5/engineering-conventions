@@ -55,7 +55,7 @@ This deliberately replaces an earlier version of this system that used Claude Co
   - [readme-conventions](00-global/readme-conventions.md)
   - [tech-stack-map](00-global/tech-stack-map.md) *(decision map, read once per project)*
 - `01-mobile/` — [flutter](01-mobile/flutter/flutter.md), [jetpack-compose](01-mobile/jetpack-compose/jetpack-compose.md).
-- `02-web/` — shared [architecture](02-web/architecture.md), [web-conventions](02-web/web-conventions.md), [tailwind-css](02-web/tailwind-css.md), [internationalization](02-web/internationalization.md), plus stacks: [angular](02-web/angular/angular.md), [vuejs](02-web/vuejs/vuejs.md), [react](02-web/react/react.md).
+- `02-web/` — shared [architecture](02-web/architecture.md), [web-conventions](02-web/web-conventions.md), [tailwind-css](02-web/tailwind-css.md), [internationalization](02-web/internationalization.md), plus stacks: [angular](02-web/angular/angular.md), [react](02-web/react/react.md).
 - `03-backend/` — shared [architecture](03-backend/architecture.md), [backend-conventions](03-backend/backend-conventions.md), [rest-api-design](03-backend/rest-api-design.md), plus stacks: [aspnet-core](03-backend/aspnet-core/aspnet-core.md), [spring-boot](03-backend/spring-boot/spring-boot.md).
 - `.agents/skills/engineering-conventions/` — portable [SKILL.md](.agents/skills/engineering-conventions/SKILL.md), manifest & templates (`resources/`), and zero-dependency [compose.py](.agents/skills/engineering-conventions/scripts/compose.py) (`compose`, `diff`, `sync`, `verify`).
 
@@ -71,7 +71,7 @@ Each stack folder bundles exactly five stack-specific notes: `<stack>.md`, `test
 
 ### Why the rules are layered
 
-Three layers preserve both **isolation** (an agent working on one stack never sees code or idioms from a competing stack) and **single source of truth** (a rule is edited in one place, never copied across seven folders):
+Three layers preserve both **isolation** (an agent working on one stack never sees code or idioms from a competing stack) and **single source of truth** (a rule is edited in one place, never copied across six folders):
 
 1. `00-global/` holds rules that apply to every stack, with no code examples and no stack names.
 2. Category notes (`02-web/*.md`, `03-backend/*.md`) hold rules shared by every stack in that category (feature-first layout, pnpm, Tailwind, i18n, backend layers per feature, SQL migrations, Redis, Testcontainers, REST contract).

@@ -230,30 +230,6 @@
         "Vitest + React Testing Library + MSW, `react-i18next`, `useZodForm`, central API client wrapper, and top-level React Error Boundary wired."
       ]
     },
-    "vuejs": {
-      "category": "web",
-      "path": "02-web/vuejs",
-      "main": "vuejs.md",
-      "files": [
-        "02-web/vuejs/vuejs.md",
-        "02-web/vuejs/testing.md",
-        "02-web/vuejs/error-handling.md",
-        "02-web/vuejs/code-review.md",
-        "02-web/vuejs/sources.md"
-      ],
-      "commands": [
-        "pnpm vue-tsc --noEmit",
-        "pnpm eslint .",
-        "pnpm test"
-      ],
-      "questions": [
-        "Which UI language(s) does the Vue.js app support?"
-      ],
-      "mechanicalChecks": [
-        "`pnpm vue-tsc --noEmit` and `pnpm eslint .` (with `eslint-plugin-vue`) pass clean.",
-        "Vitest + Vue Test Utils + MSW, `vue-i18n`, `useZodForm` (VeeValidate 4 + Zod 4), central API client wrapper, and `app.config.errorHandler` wired."
-      ]
-    },
     "aspnet-core": {
       "category": "backend",
       "path": "03-backend/aspnet-core",
