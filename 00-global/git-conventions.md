@@ -12,7 +12,7 @@ tags: [global, git]
 ## Commits
 
 - Imperative mood ("add", "fix", "refactor" — not "added"/"adding"), in English per [engineering-principles](engineering-principles.md).
-- Prefer Conventional Commits prefixes when the project doesn't already have its own convention: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `build`, `ci`.
+- Every subject starts with a Conventional Commits prefix: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `build`, `ci`.
 - Subject line: what changed. Body (only when non-obvious): why — the motivation, constraint, or incident that drove the change, not a restatement of the diff.
 - **Atomic commits**: one commit, one concern. Never bundle unrelated changes into the same commit — if a commit's message needs "and" to describe it, it's two commits.
 - **Only commit when explicitly asked, every time.** A previous approval doesn't carry over to the next change — no committing proactively "since it was probably wanted."

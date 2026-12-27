@@ -4,7 +4,7 @@ tags: [global, engineering-principles]
 
 # Engineering Principles
 
-Rules that apply to every project, regardless of stack — written once here. Category and stack notes add language-specific examples, doc-comment formats, and tooling, and never contradict this note.
+Rules that apply to every project, whatever its technology — written once here. More specific conventions build on this note and never contradict it.
 
 ## Language
 
@@ -19,11 +19,10 @@ Rules that apply to every project, regardless of stack — written once here. Ca
 - Never name a callback parameter after a generic placeholder (`e`, `x`, `el`, `arr`) when a descriptive name is one keystroke away.
 - The one broadly accepted exception is a raw numeric index in a tight loop (`i`). Everything else — including nested callback parameters shadowing an outer one — gets a real, descriptive name.
 - Avoid generic, content-free names (`data`, `result`, `item`, `obj`, `temp`) whenever a name describing what the value actually represents is available — `pendingOrder`, not `order`, once there's more than one order-shaped value in scope.
-- Each stack's main note shows a bad/good callback-naming example in its own language.
 
 ## Control flow
 
-- Prefer **guard clauses** over nested conditionals: check failure/exit conditions first and return or throw immediately, so the happy path reads top to bottom with no more than one level of nesting.
+- Use **guard clauses**, not nested conditionals: check failure/exit conditions first and return or throw immediately, so the happy path reads top to bottom with no more than one level of nesting.
 
 ## No magic values
 
@@ -57,13 +56,13 @@ Apply these pragmatically: follow [architecture-principles](architecture-princip
   - Multi-step chains of higher-order functions or operators with several transformations stacked.
   - Generic/abstract code (complex generics, reflection, metaprogramming, Strategy/Visitor-style patterns where intent isn't clear without seeing how it's used).
   - Rule of thumb: if describing what the function does in one sentence would require walking through more than 2-3 chained steps, or the function's name doesn't communicate *how* it achieves its result, it qualifies.
-  - Format: the stack's doc-comment syntax above the declaration — 1-3 lines, summarizing purpose and approach, not a line-by-line narration. Comments inside the function body are still off the table for this case.
+  - Format: the language's doc-comment syntax above the declaration — 1-3 lines, summarizing purpose and approach, not a line-by-line narration. Comments inside the function body are still off the table for this case.
 - **Never point a comment at a project document** — no `// see docs/auth-flow.md`, `// per the PRD section 2`, `// per RFC-123`, ticket/issue IDs, or any other pointer to a README, spec, ADR, or ticket. Docs and tickets get renamed, moved, or closed; the reference rots silently. Extra context belongs in the PR description or commit message, never baked into source code.
 
 ## Conditional expressions
 
 - Avoid the ternary operator except for the simplest case: a single, short condition assigning or returning one of two plain values or variables, with no nested ternary and no compound boolean logic embedded in the condition.
-- Once a ternary would embed a compound condition (`&&`/`||`), return something other than a plain literal/variable (a function call, a new object, a side effect), or chain/nest another ternary inside either branch, rewrite it as `if`/`else` (or the stack's equivalent) even though it's longer — the goal is readability at a glance, not line count.
+- Once a ternary would embed a compound condition (`&&`/`||`), return something other than a plain literal/variable (a function call, a new object, a side effect), or chain/nest another ternary inside either branch, rewrite it as `if`/`else` (or the language's equivalent) even though it's longer — the goal is readability at a glance, not line count.
 - Never nest ternaries. Rewrite as `if`/`else if`/`else`, `switch`/`match`, or a small well-named function.
 
 ## Error handling
@@ -74,19 +73,18 @@ Apply these pragmatically: follow [architecture-principles](architecture-princip
 
 ## Testing
 
-- Tests are **not a blanket requirement for every project or every piece of logic.** Writing tests for a trivial CRUD wrapper or low-stakes glue code is over-engineering — see [Scope discipline](#scope-discipline).
-- Tests **are mandatory** for business logic that's genuinely delicate and error-prone: money/billing calculations, complex state transitions, permission/authorization logic, concurrency-sensitive code, or anything where a silent bug would corrupt data or cause a real incident rather than a cosmetic glitch.
-- Judgment call: "if this breaks silently, how bad is it?" — if the honest answer involves wrong money, a user seeing another user's data, or a state machine landing in an invalid state, it needs tests. If the worst case is "a list renders in the wrong order," it probably doesn't.
+- Tests **are mandatory** for delicate business logic: money/billing calculations, complex state transitions, permission/authorization logic, concurrency-sensitive code, and anything where a silent bug would corrupt data or show a user someone else's data.
+- For everything else (listing records, editing a name, a CRUD wrapper, glue code), **don't write tests unless the developer asks for them**.
 - Structure and mocking policy live in [testing-principles](testing-principles.md).
 
 ## Definition of done
 
 A task is never "done" just because it behaves correctly or compiles. Before finishing any task/feature, verify every applicable item:
 
-- **Static analysis** — the stack's static analysis (in its `## Static analysis` section) passes clean, with no new errors or warnings. Never skip it because the change looks small.
+- **Static analysis** — the project's static analysis passes clean, with no new errors or warnings. Never skip it because the change looks small.
 - **Tests** — pass locally; if the change touches logic covered by [Testing](#testing), new tests were written.
 - **Self-review** — the full diff was read start to finish before calling the task done (see [code-review](code-review.md)).
-- **Docs** — the project's README was updated if affected ([readme-conventions](readme-conventions.md)); `docs/SOURCES.md` was updated if a source outside the stack's `sources.md` was consulted ([sources-policy](sources-policy.md)).
+- **Docs** — the project's README was updated if affected ([readme-conventions](readme-conventions.md)); `docs/SOURCES.md` was updated if a source the conventions don't list was consulted ([sources-policy](sources-policy.md)).
 - **Scope check** — the change matches exactly what was asked, with no unrelated edits left in.
 - **No residue** — no leftover debug code, commented-out blocks, or unowned TODOs.
 
@@ -97,7 +95,9 @@ A task is never "done" just because it behaves correctly or compiles. Before fin
 
 ## Ask vs. assume
 
+- **Follow the conventions exactly as written.** Never replace a rule, library, pattern, folder, or name with one you consider better, more modern, or simpler, and never treat a rule as optional because the task is small.
+- **If the conventions don't cover something, or a rule has more than one reading, ask** and wait for the answer.
+- **Only the developer authorizes a deviation.** Never record one in `AGENTS.md` on your own initiative.
 - **Ask, and don't proceed until answered**, when: the decision is business/domain-specific and not inferable from existing code or conventions (e.g. what should happen when a field is null in a specific business flow); or multiple reasonable interpretations exist with materially different outcomes (breaking vs. additive change, data model shape). Check the project's `AGENTS.md` first — don't ask what's already documented there.
-- **Decide and proceed**, when: it's a routine implementation detail with one obviously-correct answer given existing patterns (naming a variable, extracting a duplicate), or already resolved by the conventions / `AGENTS.md`.
+- **Proceed without asking** only when the conventions / `AGENTS.md` already resolve it, or when it's a detail inside a function that follows existing patterns (naming a variable, extracting a duplicate).
 - **Never guess an API, method, or parameter** that hasn't been verified against real code or official documentation ([sources-policy](sources-policy.md)) — always check, never fabricate.
-- If proceeding on a judgment call rather than asking, state the assumption explicitly (in the PR description or a note to the developer) instead of deciding silently.

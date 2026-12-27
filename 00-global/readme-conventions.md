@@ -16,12 +16,12 @@ Every project has a root `README.md` — the minimum any human (or agent) needs 
 6. **Available commands** — dev/build/test/lint, per service if the project has more than one.
 7. **Project structure** — only if it isn't obvious at a glance (a 2-level tree is usually enough for a multi-service repo).
 
-Deployment steps and license are deliberately **not** part of the minimum — add them only if the project genuinely needs them (an internal/private project usually doesn't), per [engineering-principles](engineering-principles.md)'s Scope discipline.
+Deployment steps and license are deliberately **not** part of the minimum — add them only when the developer asks.
 
 ## Per-service README (`backend/README.md`, `frontend/README.md`, etc.)
 
 - In a project with more than one service, **every service has one**. It covers what is specific to that service and would be noise at the root: what goes in each folder, what a feature looks like inside, and how to run, configure, and test it.
-- A backend's README also holds its config-with-secrets template (see the backend category/stack notes for the exact convention).
+- A backend's README also holds its config-with-secrets template.
 
 ## What a README is not
 

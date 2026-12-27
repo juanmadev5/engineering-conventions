@@ -4,7 +4,7 @@ tags: [global, responsive-design]
 
 # Responsive Design
 
-Applies to every UI stack, web and mobile. The concrete mechanics live in the UI category or stack's own notes (web styling or mobile responsiveness).
+Applies to every project with a user interface, web or mobile.
 
 ## Principle
 

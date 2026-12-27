@@ -4,12 +4,12 @@ tags: [global, testing]
 
 # Testing Principles
 
-How a test is written once it's warranted — the same for every stack. *When* a test is mandatory is decided in [engineering-principles](engineering-principles.md)'s `## Testing`. Category and stack `testing.md` notes add libraries, naming formats, examples, and mocking mechanics, and never contradict this note.
+How a test is written — the same for every project. *When* a test is mandatory is decided in [engineering-principles](engineering-principles.md)'s `## Testing`. More specific conventions add the concrete mechanics and never contradict this note.
 
 ## Structure — Given-When-Then
 
 - Every test reads as Given → When → Then, and its body is split into three commented blocks in that order (`// Given`, `// When`, `// Then`), replacing Arrange/Act/Assert.
-- Where the framework lets blocks nest (`describe`/`group`), nest by scenario read top-to-bottom as Given → When → Then, with the expectation in the innermost block. Where it doesn't, the test name carries the same structure — exact format is in the stack's `testing.md`.
+- Where the framework lets blocks nest, nest by scenario read top-to-bottom as Given → When → Then, with the expectation in the innermost block. Where it doesn't, the test name carries the same structure.
 - One test per scenario — don't cram multiple Given/When combinations and unrelated assertions into a single test.
 
 ## Mocking & test boundaries

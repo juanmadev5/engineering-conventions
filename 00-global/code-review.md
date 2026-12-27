@@ -4,7 +4,7 @@ tags: [global, code-review]
 
 # Code Review
 
-Rules for reviewing code in any project — human or agent. Category and stack `code-review.md` notes only add stack-specific checks (performance, stack-specific security, language anti-pattern examples) and never contradict this note.
+Rules for reviewing code in any project — human or agent. More specific review checks build on this note and never contradict it.
 
 ## Review pass order
 
@@ -12,8 +12,8 @@ Review in this order — earlier passes catch the issues that matter most and ca
 
 1. **Correctness** — does it do what it claims to do? Edge cases, null/undefined handling, off-by-one errors, incorrect conditionals.
 2. **Security** — see [Security checklist](#security-checklist) below.
-3. **Architecture/consistency** — does it respect [architecture-principles](architecture-principles.md) and the stack's layout/conventions?
-4. **Performance** — see the category/stack `code-review.md`.
+3. **Architecture/consistency** — does it respect [architecture-principles](architecture-principles.md) and the project's folder tree and conventions?
+4. **Performance** — repeated queries or calls inside loops, unbounded lists, repeated expensive work.
 5. **Tests** — is coverage present where [engineering-principles](engineering-principles.md)'s testing criteria call for it?
 6. **Style** — lowest priority, never blocking on its own.
 
@@ -33,14 +33,12 @@ At minimum, always check for:
 - **Sensitive data exposure** — secrets, tokens, or credentials hardcoded, logged, or stored insecurely.
 - **Missing input validation** at system boundaries (see [engineering-principles](engineering-principles.md)).
 
-Category and stack `code-review.md` notes add only the checks specific to them (injection, XSS, insecure storage, CORS, etc.).
-
 ## Anti-patterns to always flag
 
 Flag violations of [engineering-principles](engineering-principles.md) and [architecture-principles](architecture-principles.md), especially:
 
 - God classes/functions/components doing more than one thing (Single Responsibility violation).
-- Domain/persistence/API objects leaking across layer boundaries (see the stack's `code-review.md` for examples).
+- Domain/persistence/API objects leaking across layer boundaries.
 - Premature abstraction — extra internal splitting or indirection with no real boundary or reason to change. **Never** flag a mandatory DI interface as premature just because there's only one concrete implementation today (see [architecture-principles](architecture-principles.md)).
 - Non-descriptive callback/lambda parameter names, enums persisted/transmitted by ordinal, complex/nested ternaries, non-English route paths, or comments pointing at docs/tickets/ADRs (all defined in [engineering-principles](engineering-principles.md)).
 
@@ -52,4 +50,4 @@ Flag violations of [engineering-principles](engineering-principles.md) and [arch
 ## Self-review before opening a PR
 
 - Read your own full diff before requesting review — don't rely on CI alone to catch what a human eye would.
-- Confirm the stack's static analysis and test suite pass locally (see [engineering-principles](engineering-principles.md)'s Definition of Done).
+- Confirm the project's static analysis and test suite pass locally (see [engineering-principles](engineering-principles.md)'s Definition of Done).

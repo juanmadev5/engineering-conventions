@@ -4,17 +4,20 @@ tags: [global, architecture]
 
 # Architecture Principles
 
-Stack-agnostic architecture rules that apply to every project. Each category or stack note adds its concrete architecture pattern, folder layout, and language-specific examples on top of this note and never contradicts it.
+Architecture rules that apply to every project, whatever its technology. More specific conventions build on this note and never contradict it.
 
 ## Default architecture, not a per-project choice
 
-- Each stack's default architecture and folder layout are decided in its category/stack notes — not improvised per project unless that note explicitly says otherwise.
-- **Consistency within a project beats a "better" pattern mid-stream**: every feature follows the same structure. Add optional layers/abstractions only when a feature's complexity genuinely warrants them, not as an inconsistent style variation.
+- The architecture and folder layout are already decided in the project's conventions, and are the same in every project of the same kind.
+- **Consistency within a project beats a "better" pattern mid-stream**: every feature follows the same structure. Never add a layer or abstraction the project's conventions don't list, and add one they mark as optional only when its stated condition is met.
 
 ## Folder discipline
 
-- **Never create a folder/package that ends up empty.** The folder tree shown in a stack's note is the *shape* a project converges toward, not a scaffold to stamp out up front — create a folder only at the moment it gets its first file.
+- **Never create a folder/package that ends up empty.** The folder tree shown in the project's conventions is the *shape* a project converges toward, not a scaffold to stamp out up front — create a folder only at the moment it gets its first file.
 - Corollary: never pre-create the full folder tree for a new feature "so it's ready." An empty folder is dead weight or a placeholder someone has to clean up later.
+- **The folder tree is closed**: it lists every folder a project may have. Never add another one (`helpers/`, `common/`, `managers/`, `misc/`) or rename one. If a file fits none of them, ask the developer.
+- **How to read the folder tree**: `orders` is a sample feature that shows the shape and the file names. Replace it with the real feature's names, and create only the files the task needs, never the sample ones.
+- **One main type per file**, in a file named after it, following the name pattern the conventions give for that folder.
 
 ## Boundaries & dependencies
 
