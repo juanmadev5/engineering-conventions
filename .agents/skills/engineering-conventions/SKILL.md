@@ -31,15 +31,15 @@ python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts
 This creates:
 - `docs/conventions/base/` — verbatim copies of only the selected layers (`00-global/`, applicable category notes, and selected stack folders) with relative links preserved intact.
 - `docs/conventions/base/.conventions-origin.json` — origin commit SHA, selected stacks, and exact copied file list with SHA-256 hashes.
-- `AGENTS.md` — concise entry point with always-on rules, commands that must pass, and a **Before doing X, read Y** trigger table scoped strictly to the project's stacks.
+- `AGENTS.md` — concise entry point with always-on rules, links to the checks that must pass, and a **Before doing X, read Y** trigger table scoped strictly to the project's stacks.
 - `CONTRIBUTING.md` — points new contributors at `AGENTS.md` and `docs/conventions/`.
 - `docs/conventions/project.md` — project overlay with per-project answers, real paths, reference features, and the **Day-1 mechanical enforcement checklist**.
 
 3. **Fill in the `<TODO: ...>` placeholders** in `<project-root>/AGENTS.md` and `<project-root>/docs/conventions/project.md`:
-   - Set the project name, real service directories, and exact commands per service (adjust working directories if it's a multi-service monorepo).
+   - Set the project name and the real service directories.
    - Record the developer's answers to every per-project question.
    - Leave no rule paraphrased or duplicated from `docs/conventions/base/`.
-   - Record any intentional exception under `## Deliberate deviations` in `AGENTS.md` — **never edit files inside `docs/conventions/base/`**.
+   - Record any exception the developer ordered, and only those, under `## Deliberate deviations` in `AGENTS.md` — **never edit files inside `docs/conventions/base/`**.
 4. **Wire up the Day-1 mechanical enforcement checklist** in `docs/conventions/project.md` during initial project scaffolding (linters, `.editorconfig`/Checkstyle rules, lockfiles, `.gitignore`, locale parity test, global error handlers) so tooling catches violations automatically instead of relying on prompt memory. Check off each item as it is verified.
 5. **Verify** the generated conventions:
 
@@ -59,14 +59,14 @@ python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts
   --target <project-root> --patch
 ```
 
-2. **Apply the update** to `docs/conventions/base/` (preserves `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/project.md`):
+2. **Apply the update** to `docs/conventions/base/` and to the conventions block of `AGENTS.md` (keeps the rest of `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/project.md`):
 
 ```bash
 python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts/compose.py sync \
   --target <project-root>
 ```
 
-3. If `sync` reports added or removed notes, update the `## Before doing X, read Y` table in `AGENTS.md` (and check whether any new mechanical check should be added to `docs/conventions/project.md`).
+3. If `sync` warns that `AGENTS.md` has no conventions block, add the two marker lines it names and run it again. If it reports added or removed notes, check whether `docs/conventions/project.md` needs a new mechanical check.
 4. **Verify**:
 
 ```bash
@@ -79,5 +79,6 @@ python3 <engineering-conventions>/.agents/skills/engineering-conventions/scripts
 Run `compose.py verify --target <project-root>` to confirm:
 - No relative link escapes the project or points back to `engineering-conventions`.
 - No broken file links or heading anchors exist across `AGENTS.md`, `CONTRIBUTING.md`, and `docs/conventions/`.
-- No files inside `docs/conventions/base/` were edited directly (deviations belong in `AGENTS.md`).
+- No files inside `docs/conventions/base/`, nor the conventions block of `AGENTS.md`, were edited directly (deviations go in the `## Deliberate deviations` section of `AGENTS.md`).
+- No `CLAUDE.md` keeps Claude Code from reading `AGENTS.md`.
 - No unresolved `<TODO: ...>` placeholders remain.

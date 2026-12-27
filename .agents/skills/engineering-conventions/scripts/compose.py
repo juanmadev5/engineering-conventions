@@ -25,6 +25,13 @@ BASE_REL = Path("docs/conventions/base")
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 TODO_RE = re.compile(r"<TODO:[^>]+>")
+# Part of AGENTS.md that belongs to the conventions; everything outside it belongs to the project
+AGENTS_BLOCK_RE = re.compile(r"<!-- conventions:begin.*?<!-- conventions:end -->", re.S)
+LEGACY_AGENTS_MSG = (
+    "AGENTS.md has no conventions block, so its rules were NOT updated. Add a line "
+    "'<!-- conventions:begin -->' above '## Always-on rules' and a line '<!-- conventions:end -->' "
+    "below the 'Before doing X, read Y' table, then run 'sync' again."
+)
 
 
 def load_manifest() -> dict:
@@ -83,13 +90,13 @@ def resolve_files(manifest: dict, stacks: list[str], rest_api: bool) -> list[str
     return ordered
 
 
-def format_link(path_from_base: str) -> str:
+def format_link(path_from_base: str, label: str | None = None) -> str:
     if path_from_base == "../project.md":
         rel = "docs/conventions/project.md"
-        label = "project.md"
+        label = label or "project.md"
     else:
         rel = f"docs/conventions/base/{path_from_base}"
-        label = Path(path_from_base).name
+        label = label or Path(path_from_base).name
     return f"[{label}]({rel})"
 
 
@@ -102,13 +109,14 @@ def render_agents_md(manifest: dict, stacks: list[str], rest_api: bool) -> str:
         if cat not in categories:
             categories.append(cat)
 
-    # Commands section
-    cmd_blocks: list[str] = []
+    # Checks section: links only, so the commands live in one place and `sync` keeps them current
+    check_lines: list[str] = []
     for stack in stacks:
-        cmds = manifest["stacks"][stack]["commands"]
-        lines = [f"### {stack}", "", "```bash", *cmds, "```"]
-        cmd_blocks.append("\n".join(lines))
-    commands_section = "\n\n".join(cmd_blocks)
+        cfg = manifest["stacks"][stack]
+        main_link = format_link(f"{cfg['path']}/{cfg['main']}#static-analysis", "static analysis")
+        test_link = format_link(f"{cfg['path']}/testing.md#stack", "tests")
+        check_lines.append(f"- **{stack}**: {main_link} and {test_link}")
+    checks_section = "\n".join(check_lines)
 
     # Triggers table
     trigger_rows: list[str] = []
@@ -131,14 +139,14 @@ def render_agents_md(manifest: dict, stacks: list[str], rest_api: bool) -> str:
     for stack in stacks:
         cfg = manifest["stacks"][stack]
         p = cfg["path"]
-        add_trigger(f"Writing {stack} code, structure, and tooling", [f"{p}/{cfg['main']}"])
+        add_trigger(f"Placing files or writing {stack} code (folder tree, file names, tooling)", [f"{p}/{cfg['main']}"])
         add_trigger(f"Writing {stack} tests", [f"{p}/testing.md"])
         add_trigger(f"Error handling & logging ({stack})", [f"{p}/error-handling.md"])
         add_trigger(f"Code review checks ({stack})", [f"{p}/code-review.md"])
         add_trigger(f"Official docs lookup ({stack})", [f"{p}/sources.md"])
 
     rendered = template.replace("{{STACKS_LIST}}", ", ".join(f"`{s}`" for s in stacks))
-    rendered = rendered.replace("{{COMMANDS_SECTION}}", commands_section)
+    rendered = rendered.replace("{{CHECKS_SECTION}}", checks_section)
     rendered = rendered.replace("{{TRIGGERS_TABLE}}", "\n".join(trigger_rows))
     return rendered
 
@@ -212,6 +220,38 @@ def copy_base_files(target: Path, files: list[str], stacks: list[str], rest_api:
     return commit
 
 
+def agents_block(text: str) -> str | None:
+    match = AGENTS_BLOCK_RE.search(text)
+    return match.group(0) if match else None
+
+
+def text_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sync_agents_block(target: Path, manifest: dict, stacks: list[str], rest_api: bool) -> bool:
+    """Regenerate the conventions block of AGENTS.md, keeping everything outside it.
+
+    Returns False when the file has no block to update.
+    """
+    path = target / "AGENTS.md"
+    if not path.is_file():
+        return False
+    text = path.read_text(encoding="utf-8")
+    if agents_block(text) is None:
+        return False
+    new_block = agents_block(render_agents_md(manifest, stacks, rest_api))
+    updated = AGENTS_BLOCK_RE.sub(lambda _: new_block, text, count=1)
+    if updated != text:
+        path.write_text(updated, encoding="utf-8")
+
+    origin_path = target / ORIGIN_REL
+    origin = json.loads(origin_path.read_text(encoding="utf-8"))
+    origin["agentsBlock"] = text_sha256(new_block)
+    origin_path.write_text(json.dumps(origin, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def cmd_compose(args: argparse.Namespace) -> None:
     manifest = load_manifest()
     stacks = [s.strip() for s in args.stacks.split(",") if s.strip()]
@@ -240,12 +280,15 @@ def cmd_compose(args: argparse.Namespace) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
             created.append(path.relative_to(target).as_posix())
+    has_block = sync_agents_block(target, manifest, stacks, rest_api)
 
     print(f"Composed {len(files)} base notes into {target / BASE_REL} (source commit {commit[:7]}).")
     if created:
         print("Generated templates:", ", ".join(created))
     if skipped:
         print("Kept existing files (pass --force-templates to overwrite):", ", ".join(skipped))
+    if not has_block:
+        print(f"WARN: {LEGACY_AGENTS_MSG}")
 
 
 def load_origin(target: Path) -> dict:
@@ -315,12 +358,16 @@ def cmd_sync(args: argparse.Namespace) -> None:
 
     commit = copy_base_files(target, new_files, stacks, rest_api)
     print(f"Synced {len(new_files)} base notes in {target / BASE_REL} to commit {commit[:7]}.")
-    print("Preserved AGENTS.md, CONTRIBUTING.md, and docs/conventions/project.md.")
+    if sync_agents_block(target, manifest, stacks, rest_api):
+        print("Updated the conventions block of AGENTS.md; the rest of the file was kept.")
+    else:
+        print(f"WARN: {LEGACY_AGENTS_MSG}")
+    print("Preserved CONTRIBUTING.md and docs/conventions/project.md.")
 
     added = sorted(set(new_files) - old_files)
     removed = sorted(old_files - set(new_files))
     if added or removed:
-        print("Note list changed — review AGENTS.md triggers if needed:")
+        print("Note list changed:")
         for f in added:
             print(f"  + {f}")
         for f in removed:
@@ -356,6 +403,25 @@ def cmd_verify(args: argparse.Namespace) -> None:
             errors.append(
                 f"Base file edited locally (record deviations in AGENTS.md instead): {p.relative_to(target)}"
             )
+
+    # Check the conventions block of AGENTS.md, and that no CLAUDE.md hides the file from Claude Code
+    agents_path = target / "AGENTS.md"
+    if agents_path.is_file():
+        block = agents_block(agents_path.read_text(encoding="utf-8"))
+        expected_block = origin.get("agentsBlock")
+        if block is None and expected_block:
+            errors.append("The conventions block of AGENTS.md was removed.")
+        elif block is None:
+            warnings.append(LEGACY_AGENTS_MSG)
+        elif expected_block and text_sha256(block) != expected_block:
+            errors.append("The conventions block of AGENTS.md was edited by hand; run 'sync' to restore it.")
+    claude_files = [target / ".claude/CLAUDE.md"]
+    for folder in (target, *target.parents):
+        claude_files += [folder / "CLAUDE.md", folder / "CLAUDE.local.md"]
+    present = [p for p in claude_files if p.is_file()]
+    if present and not any("@AGENTS.md" in p.read_text(encoding="utf-8", errors="replace") for p in present):
+        names = ", ".join(str(p) for p in present)
+        warnings.append(f"Claude Code reads {names} instead of AGENTS.md. Delete it or add a line '@AGENTS.md' to it.")
 
     # 2. Collect all markdown files in AGENTS.md, CONTRIBUTING.md, docs/conventions/
     md_files: list[Path] = []
@@ -464,7 +530,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--patch", action="store_true", help="Show full git diff patch instead of --stat.")
     p_diff.set_defaults(func=cmd_diff)
 
-    p_sync = sub.add_parser("sync", help="Update docs/conventions/base/ to HEAD without touching project overlays.")
+    p_sync = sub.add_parser("sync", help="Update docs/conventions/base/ and the conventions block of AGENTS.md to HEAD.")
     p_sync.add_argument("--target", required=True, help="Path to the target project root.")
     p_sync.set_defaults(func=cmd_sync)
 

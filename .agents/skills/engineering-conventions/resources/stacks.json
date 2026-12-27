@@ -17,7 +17,7 @@
     ],
     "triggers": [
       {
-        "task": "Designing boundaries, interfaces, or new folders",
+        "task": "Designing boundaries or interfaces, or reading the folder tree",
         "read": ["00-global/architecture-principles.md"]
       },
       {
@@ -29,8 +29,8 @@
         "read": ["00-global/error-handling-principles.md"]
       },
       {
-        "task": "Writing tests",
-        "read": ["00-global/testing-principles.md"]
+        "task": "Deciding whether a change needs tests, and writing them",
+        "read": ["00-global/engineering-principles.md", "00-global/testing-principles.md"]
       },
       {
         "task": "Self-reviewing or reviewing a PR",
@@ -100,7 +100,9 @@
         "`packageManager` pinned in `package.json` and matched in the Dockerfile; `pnpm-lock.yaml` committed (no `package-lock.json`/`yarn.lock`).",
         "Locale parity test wired up: fails if locale JSON files don't share the exact same keys.",
         "If backend lives in the same repo: test fails if any API error code lacks a client translation.",
-        "Vulnerability check command documented/wired: `pnpm audit`."
+        "Vulnerability check command documented/wired: `pnpm audit`.",
+        "Tailwind CSS v4 configured with `@theme` (no `tailwind.config.js`) and the semantic color tokens defined.",
+        "Environment settings read only in `shared/config/`."
       ]
     },
     "backend": {
@@ -146,16 +148,12 @@
         "01-mobile/flutter/code-review.md",
         "01-mobile/flutter/sources.md"
       ],
-      "commands": [
-        "flutter analyze",
-        "flutter test"
-      ],
       "questions": [
         "Does the Flutter app need multiple languages (enables `flutter_localizations` + `intl` + ARB files from day one)?"
       ],
       "mechanicalChecks": [
-        "`flutter analyze` (or `dart analyze`) passes clean with zero warnings/lints.",
-        "`FlutterError.onError`, `PlatformDispatcher.instance.onError`, and release `ErrorWidget.builder` wired at startup."
+        "`FlutterError.onError`, `PlatformDispatcher.instance.onError`, and release `ErrorWidget.builder` wired at startup.",
+        "Shared `dio` client in `data/services/api_client.dart` with the `X-Correlation-Id` interceptor."
       ]
     },
     "jetpack-compose": {
@@ -169,16 +167,11 @@
         "01-mobile/jetpack-compose/code-review.md",
         "01-mobile/jetpack-compose/sources.md"
       ],
-      "commands": [
-        "./gradlew lint",
-        "./gradlew detekt",
-        "./gradlew test"
-      ],
       "questions": [
         "Does the Android app need multiple languages (affects `strings.xml` key organization and `plurals` from day one)?"
       ],
       "mechanicalChecks": [
-        "`./gradlew lint` and `./gradlew detekt` configured and passing clean.",
+        "Android Lint and detekt configured.",
         "Custom `Thread.UncaughtExceptionHandler` and release `Timber.Tree` wired at startup."
       ]
     },
@@ -193,16 +186,11 @@
         "02-web/angular/code-review.md",
         "02-web/angular/sources.md"
       ],
-      "commands": [
-        "pnpm tsc --noEmit",
-        "pnpm eslint .",
-        "pnpm test"
-      ],
       "questions": [
         "Which UI language(s) does the Angular app support?"
       ],
       "mechanicalChecks": [
-        "`pnpm tsc --noEmit` and `pnpm eslint .` (with `@angular-eslint`) pass clean.",
+        "ESLint configured with `@angular-eslint`.",
         "Jest + Angular Testing Library configured (replacing Jasmine/Karma), Transloco set up, and central `HttpInterceptor` + `GlobalErrorHandler` wired."
       ]
     },
@@ -217,17 +205,13 @@
         "02-web/react/code-review.md",
         "02-web/react/sources.md"
       ],
-      "commands": [
-        "pnpm tsc --noEmit",
-        "pnpm eslint .",
-        "pnpm test"
-      ],
       "questions": [
         "Which UI language(s) does the React app support?"
       ],
       "mechanicalChecks": [
-        "`pnpm tsc --noEmit` and `pnpm eslint .` (with `eslint-plugin-react-hooks`) pass clean.",
-        "Vitest + React Testing Library + MSW, `react-i18next`, `useZodForm`, central API client wrapper, and top-level React Error Boundary wired."
+        "ESLint configured with `eslint-plugin-react-hooks`.",
+        "Vitest + React Testing Library + MSW, `react-i18next`, `useZodForm`, shared `axios` client in `shared/api/`, and top-level React Error Boundary wired.",
+        "`erasableSyntaxOnly` set to `false` in `tsconfig.app.json`."
       ]
     },
     "aspnet-core": {
@@ -240,11 +224,6 @@
         "03-backend/aspnet-core/error-handling.md",
         "03-backend/aspnet-core/code-review.md",
         "03-backend/aspnet-core/sources.md"
-      ],
-      "commands": [
-        "dotnet build",
-        "dotnet format --verify-no-changes",
-        "dotnet test"
       ],
       "questions": [
         "Which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC)?"
@@ -268,17 +247,12 @@
         "03-backend/spring-boot/code-review.md",
         "03-backend/spring-boot/sources.md"
       ],
-      "commands": [
-        "mvn compile",
-        "mvn checkstyle:check",
-        "mvn test"
-      ],
       "questions": [
         "Which identity provider issues auth tokens (e.g. Keycloak, Auth0, Entra ID, custom OIDC)?"
       ],
       "mechanicalChecks": [
-        "Checkstyle configured with `UnusedImports` and `PackageDeclaration` (`mvn checkstyle:check` passes clean).",
-        "`spring.jpa.hibernate.ddl-auto` set to `validate` (or `none`) in every environment; Flyway runs migrations from `src/main/resources/db/migration/`.",
+        "Checkstyle configured with `UnusedImports`, `PackageDeclaration`, and `IllegalImport` for the Lombok rules.",
+        "`spring.jpa.hibernate.ddl-auto` set to `validate` in every environment; Flyway runs migrations from `src/main/resources/db/migration/`.",
         "Exact versions in `pom.xml` (no version ranges); `mvn org.owasp:dependency-check:check` documented/wired.",
         "Single `@RestControllerAdvice` mapping `MethodArgumentNotValidException` to `422` + `ProblemDetail`, correlation-ID `Filter` clearing MDC, and operation logging `@Aspect` wired."
       ]
