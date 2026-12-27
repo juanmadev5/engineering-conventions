@@ -33,7 +33,7 @@ public async Task Given_OrderHasNoItems_When_Processing_Then_ThrowsInvalidOperat
 
 ## Test projects & mechanics
 
-- `Api.UnitTests` — unit tests per feature/area with Moq test doubles.
+- `Api.UnitTests` — unit tests per feature/area (`Features/<Feature>/`) with Moq test doubles.
 - `Infrastructure.IntegrationTests` — schema, EF Core mappings, repositories, and external clients against real Testcontainers (`IClassFixture`).
 - `Api.E2ETests` — full in-process API over HTTP against real containers, pinning time with a replaceable `TimeProvider`.
-- **Atomic write tests**: apply DbUp migrations to the Testcontainers Postgres database, resolve the real operation and its `AppDbContext` in a fresh service scope, dispose that scope, and query through a new `AppDbContext` so assertions read persisted values (see the scenario table in [backend-conventions](../backend-conventions.md#testing)).
+- **Atomic write tests**: apply DbUp migrations to the Testcontainers Postgres database, resolve the real feature service and its `AppDbContext` in a fresh service scope, dispose that scope, and query through a new `AppDbContext` so assertions read persisted values (see the scenario table in [backend-conventions](../backend-conventions.md#testing)).

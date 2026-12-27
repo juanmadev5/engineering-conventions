@@ -13,7 +13,7 @@ Default Java backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) with the **layers per feature** layout in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`features/<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), with every feature under `features/` so the cross-cutting packages stay apart from business code, and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
+Follows [backend architecture](../architecture.md) in one Spring Boot Maven module, using `@RestController` classes with class-level `@RequestMapping`. Packages use `lowercase` (`features/<feature>/`, `configuration/`, `composition/`, `scheduling/`, `health/`, `errorhandling/`, `security/`, `infrastructure/<area>/`, `persistence/`, `validation/`, `logging/`, `utils/`, `shared/`), and inside a feature the layer packages are `controller/`, `service/`, `repository/`, `domain/` and `dto/`:
 
 ```text
 pom.xml
@@ -44,8 +44,7 @@ src/test/java/com/example/api/
 ```
 
 - **`ApiApplication` only bootstraps**: bean wiring lives in `@Configuration` classes.
-- **One service per feature**: the `OrderService` interface declares one method per operation, named for what it does (`create`, `cancel`, `list`), and the `@Service` class `OrderServiceImpl` implements it. Controllers inject the interface. Services of other features are injected through their interfaces too; a feature never reaches into another feature's repository when that feature's service offers the operation.
-- **Helpers stay private to the service** unless several operations of other classes need them; a rule shared by operations goes on the `domain/` model.
+- **Feature service**: the `OrderService` interface declares the operations (`create`, `cancel`, `list`) and the `@Service` class `OrderServiceImpl` implements it.
 
 ### Stack-specific additions to "Adding something new"
 

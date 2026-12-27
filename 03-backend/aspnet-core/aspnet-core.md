@@ -8,39 +8,49 @@ Default .NET backend. Builds on `00-global/`, [backend architecture](../architec
 
 ## Project structure
 
-Follows [backend architecture](../architecture.md) with the **vertical slices** feature layout in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase` (`Features/<Feature>/`, `Configuration/`, `Composition/`, `Scheduling/`, `HealthChecks/`, `ErrorHandling/`, `Security/`, `Infrastructure/<Area>/`, `Persistence/`, `Validation/`, `Logging/`, `Utils/`, `Shared/`):
+Follows [backend architecture](../architecture.md) in one ASP.NET Core application project, using Controllers with `[ApiController]` and attribute routing. Folders use `PascalCase` (`Features/<Feature>/`, `Configuration/`, `Composition/`, `Scheduling/`, `HealthChecks/`, `ErrorHandling/`, `Security/`, `Infrastructure/<Area>/`, `Persistence/`, `Validation/`, `Logging/`, `Utils/`, `Shared/`), and inside a feature the layer folders are `Controllers/`, `Services/`, `Repositories/`, `Domain/`, `Dtos/` and `Validators/`:
 
 ```text
 api/
   src/
     Api.csproj
     Program.cs
-    Features/Orders/
-      OrdersController.cs
-      CancelOrder.cs
-      Create/
-        CreateOrder.cs
-        CreateOrderRequest.cs
-        CreateOrderRequestValidator.cs
-      Shared/
-        Order.cs
-        OrderResponse.cs
-        IOrderRepository.cs
-        OrderRepository.cs
+    Configuration/
+    Security/
+    Infrastructure/
     Persistence/AppDbContext.cs
+    Features/
+      Orders/
+        Controllers/
+          OrdersController.cs
+        Services/
+          IOrderService.cs
+          OrderService.cs
+        Repositories/
+          IOrderRepository.cs
+          OrderRepository.cs
+        Domain/
+          Order.cs
+          OrderStatus.cs
+        Dtos/
+          CreateOrderRequest.cs
+          OrderResponse.cs
+        Validators/
+          CreateOrderRequestValidator.cs
   db/migration/
   tests/
-    Api.UnitTests/Orders/
+    Api.UnitTests/Features/Orders/OrderTests.cs
     Infrastructure.IntegrationTests/
     Api.E2ETests/
 ```
 
 - **`Program.cs` only composes**: reads top to bottom as the list of registrations and middleware order; registration details live in extension methods.
+- **Feature service**: the `IOrderService` interface declares the operations (`CreateAsync`, `CancelAsync`, `ListAsync`) and the `OrderService` class implements it, each in its own file.
 
 ### Stack-specific additions to "Adding something new"
 
-- **New operation**: interface and class (`ICreateOrder`, `CreateOrder`) in the same file, registered in DI behind the `DispatchProxy` logging decorator.
-- **New feature with table**: add entity mapping in `AppDbContext` (including query filter when tenant-scoped), and register the repository interface/implementation in DI.
+- **New operation**: a method on the feature's service interface and its implementation, with its request record in `Dtos/` and its FluentValidation validator in `Validators/`.
+- **New feature with table**: entity in `Features/<Feature>/Domain/`, its mapping in `AppDbContext` (including query filter when tenant-scoped), and repository interface and implementation in `Features/<Feature>/Repositories/`. Register the repository in DI, and the service behind the `DispatchProxy` logging decorator.
 - **New setting**: Options class in `Configuration/` with section name as a constant, bound at startup and injected as `IOptions<T>`, passed to containers as `Section__Key`.
 
 ## Configuration & secrets
@@ -180,4 +190,4 @@ private static void ConfigureOrder(EntityTypeBuilder<Order> order)
 
 ## Request flow
 
-- Every operation is injected via its interface and registered behind one logging decorator (`DispatchProxy`) logging start, outcome, and duration.
+- Every feature service is injected via its interface and registered behind one logging decorator (`DispatchProxy`), recording the operation (`OrderService.CreateAsync`), start, outcome, and duration.

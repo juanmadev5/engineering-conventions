@@ -17,7 +17,7 @@ public async Task<Customer> Get(Guid id) => await _dbContext.Customers.FindAsync
 
 // Good
 [HttpGet("{id:guid}")]
-public Task<CustomerResponse> Get(Guid id) => _getCustomer.GetAsync(id);
+public Task<CustomerResponse> Get(Guid id) => _customerService.GetAsync(id);
 ```
 
 - Enums persisted or transmitted by integer/ordinal instead of `UPPER_SNAKE_CASE` string names:
