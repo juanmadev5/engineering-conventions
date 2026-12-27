@@ -149,7 +149,7 @@
         "01-mobile/flutter/sources.md"
       ],
       "questions": [
-        "Which UI language(s) does the Flutter app support?"
+        "Does the Flutter app need multiple languages (enables `flutter_localizations` + `intl` + ARB files from day one)?"
       ],
       "mechanicalChecks": [
         "`pubspec.lock` committed.",
